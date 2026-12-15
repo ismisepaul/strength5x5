@@ -304,6 +304,38 @@ describe('ExerciseCard', () => {
     vi.useRealTimers();
   });
 
+  it('locks unlogged sets after the next one, so set 3 cannot be logged before set 2', async () => {
+    const onToggleSet = vi.fn();
+    const user = userEvent.setup();
+    const ex = { ...baseEx, setsCompleted: [5, null, null, null, null] };
+    render(<ExerciseCard {...defaultProps} ex={ex} onToggleSet={onToggleSet} />);
+    expect(screen.getByLabelText('Set 2')).toBeEnabled();
+    for (const n of [3, 4, 5]) expect(screen.getByLabelText(`Set ${n}`)).toBeDisabled();
+    await user.click(screen.getByLabelText('Set 3'));
+    expect(onToggleSet).not.toHaveBeenCalled();
+    await user.click(screen.getByLabelText('Set 2'));
+    expect(onToggleSet).toHaveBeenCalledWith(0, 1);
+  });
+
+  it('keeps already-logged sets editable while later sets are locked', async () => {
+    const onToggleSet = vi.fn();
+    const user = userEvent.setup();
+    const ex = { ...baseEx, setsCompleted: [5, 4, null, null, null] };
+    render(<ExerciseCard {...defaultProps} ex={ex} onToggleSet={onToggleSet} />);
+    await user.click(screen.getByLabelText('Set 1, 5 reps'));
+    expect(onToggleSet).toHaveBeenCalledWith(0, 0);
+  });
+
+  it('does not open the rep picker on a long-press of a locked set', () => {
+    vi.useFakeTimers();
+    const onOpenRepPicker = vi.fn();
+    render(<ExerciseCard {...defaultProps} onOpenRepPicker={onOpenRepPicker} />);
+    screen.getByLabelText('Set 3').dispatchEvent(new Event('pointerdown', { bubbles: true }));
+    vi.advanceTimersByTime(500);
+    expect(onOpenRepPicker).not.toHaveBeenCalled();
+    vi.useRealTimers();
+  });
+
   it('suppresses the context menu on set buttons', () => {
     render(<ExerciseCard {...defaultProps} />);
     const firstSet = screen.getByLabelText('Set 1');
