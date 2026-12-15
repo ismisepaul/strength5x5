@@ -95,6 +95,10 @@ const App = () => {
   const [expandedGroups, setExpandedGroups] = useState({});
   const [expandedLogEntry, setExpandedLogEntry] = useState(null);
   const [expandedBarSetup, setExpandedBarSetup] = useState({});
+  // The live workout's warm-up ticks (see TrainScreen's ActiveWorkout). Presentation only:
+  // kept here so switching tabs mid-warm-up doesn't lose them, keyed by the session's
+  // startedAt so a new workout starts clean, and never written into the workout itself.
+  const [warmup, setWarmup] = useState({ key: null, done: [], skipped: false });
   const [completionSummary, setCompletionSummary] = useState(null);
   const [showResumePrompt, setShowResumePrompt] = useState(() => !!saved.activeSession);
   const [pendingDriveRestore, setPendingDriveRestore] = useState(null);
@@ -789,6 +793,7 @@ const App = () => {
             currentWorkout={currentWorkout} handleToggleSet={handleToggleSet} handleOpenRepPicker={handleOpenRepPicker}
             handleUpdateActiveWeight={handleUpdateActiveWeight} handleUpdateActiveSetWeight={handleUpdateActiveSetWeight}
             finishWorkout={finishWorkout} setShowCancelModal={setShowCancelModal}
+            holdSeconds={preferredRest} warmup={warmup} setWarmup={setWarmup}
           />
         )}
 

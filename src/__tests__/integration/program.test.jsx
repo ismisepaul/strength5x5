@@ -3,7 +3,7 @@ import { fireEvent, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import App from '../../App';
 import { STORAGE_KEY } from '../../constants';
-import { START_BUTTON, startWorkout } from '../helpers/train';
+import { START_BUTTON, startWorkout, openLift, logAllSets } from '../helpers/train';
 
 beforeEach(() => {
   localStorage.clear();
@@ -46,6 +46,8 @@ describe('Program tab', () => {
 
     await user.click(screen.getByLabelText('Train'));
     await startWorkout(user);
+    // Only one lift is open at a time; open bench from its row.
+    await openLift(user, 'Bench Press');
 
     const benchSetButtons = benchCard().getAllByRole('button').filter(btn => (btn.getAttribute('aria-label') || '').startsWith('Set '));
     expect(benchSetButtons).toHaveLength(3);
@@ -67,16 +69,8 @@ describe('Program tab', () => {
     await user.click(screen.getByLabelText('Train'));
     await startWorkout(user);
 
-    const benchButtons = benchCard().getAllByRole('button').filter(btn => (btn.getAttribute('aria-label') || '').startsWith('Set '));
-    // Each set cycles target -> target-1 -> ... -> unlogged; one tap logs the 3-rep target.
-    for (const btn of benchButtons) {
-      await user.click(btn);
-    }
-
-    const squatButtons = screen.getAllByRole('button').filter(btn => (btn.getAttribute('aria-label') || '').startsWith('Set '));
-    for (const btn of squatButtons) {
-      if (!benchButtons.includes(btn)) await user.click(btn);
-    }
+    // Each set cycles target -> target-1 -> ... -> unlogged; one tap logs bench's 3-rep target.
+    await logAllSets(user);
 
     await user.click(screen.getByText('Finish workout'));
 

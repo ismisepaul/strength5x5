@@ -71,7 +71,24 @@
       "first": "Jour d'entraînement",
       "aria": "{{verdict}}, {{done}} entraînement(s) sur 3 cette semaine. Ouvre le journal."
     },
-    "weekPipsAria": "{{done}} sur {{goal}} entraînements cette semaine"
+    "weekPipsAria": "{{done}} sur {{goal}} entraînements cette semaine",
+    "nowSet": "En cours · série {{current}} sur {{total}}",
+    "allSetsLogged": "{{total}} séries validées",
+    "helpAria": "Aide : {{exercise}}",
+    "warmupTitle": "Échauffement {{exercise}}",
+    "warmupKicker": "Échauffement · série {{current}} sur {{total}}",
+    "warmupSetAria": "Série d'échauffement {{n}}, {{reps}} répétitions à {{weight}} kg",
+    "warmupSetDoneAria": "Série d'échauffement {{n}}, {{reps}} répétitions à {{weight}} kg, faite",
+    "warmupHint": "Touchez chaque série une fois terminée. Les séries d'échauffement ne sont pas enregistrées.",
+    "liftDone": "Terminé",
+    "warmupSkipped": "Passé",
+    "setsProgress": "{{done}} séries sur {{total}}",
+    "setsPlanned_one": "{{count}} série",
+    "setsPlanned_other": "{{count}} séries",
+    "tapToSkipWarmup": "Touchez pour passer l'échauffement",
+    "upNextTapToStart": "Ensuite · touchez pour commencer",
+    "liftRowAria": "{{exercise}}, {{weight}} kg, {{done}} séries sur {{total}} validées. {{status}}",
+    "warmFirst": "Échauffez-vous d'abord : 20 kg × 5, {{prep}} kg × 3"
   },
   "program": {
     "title": "Programme",
@@ -493,7 +510,9 @@
     "prep": "Préparation",
     "workingWeight": "Poids de travail",
     "perSideCaption": "Par côté · barre de 20 kg · {{total}} au total",
-    "emptyBarCaption": "Barre vide · 20 kg"
+    "emptyBarCaption": "Barre vide · 20 kg",
+    "perSide": "Par côté",
+    "barLoadAria": "Barre chargée de {{plates}} kg par côté"
   },
   "error": {
     "title": "Une erreur est survenue",

@@ -71,7 +71,24 @@
       "first": "Train day",
       "aria": "{{verdict}}, {{done}} of 3 sessions this week. Opens Log."
     },
-    "weekPipsAria": "{{done}} of {{goal}} sessions this week"
+    "weekPipsAria": "{{done}} of {{goal}} sessions this week",
+    "nowSet": "Now · set {{current}} of {{total}}",
+    "allSetsLogged": "All {{total}} sets logged",
+    "helpAria": "Help: {{exercise}}",
+    "warmupTitle": "{{exercise}} warm-up",
+    "warmupKicker": "Warm-up · set {{current}} of {{total}}",
+    "warmupSetAria": "Warm-up set {{n}}, {{reps}} reps at {{weight}} kg",
+    "warmupSetDoneAria": "Warm-up set {{n}}, {{reps}} reps at {{weight}} kg, done",
+    "warmupHint": "Tap each set as you finish it. Warm-up sets aren't saved.",
+    "liftDone": "Done",
+    "warmupSkipped": "Skipped",
+    "setsProgress": "{{done}} of {{total}} sets",
+    "setsPlanned_one": "{{count}} set",
+    "setsPlanned_other": "{{count}} sets",
+    "tapToSkipWarmup": "Tap to skip warm-up",
+    "upNextTapToStart": "Up next · tap to start",
+    "liftRowAria": "{{exercise}}, {{weight}} kg, {{done}} of {{total}} sets logged. {{status}}",
+    "warmFirst": "Warm up first: 20 kg × 5, {{prep}} kg × 3"
   },
   "program": {
     "title": "Program",
@@ -493,7 +510,9 @@
     "prep": "Prep",
     "workingWeight": "Working weight",
     "perSideCaption": "Per side · 20 kg bar · {{total}} total",
-    "emptyBarCaption": "Empty bar · 20 kg"
+    "emptyBarCaption": "Empty bar · 20 kg",
+    "perSide": "Per side",
+    "barLoadAria": "Bar loaded with {{plates}} kg per side"
   },
   "error": {
     "title": "Something went wrong",

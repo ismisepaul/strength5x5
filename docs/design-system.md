@@ -127,7 +127,8 @@ The header wordmark lockup gives `Strength` full ink weight and drops `5x5` to
 ### Radii
 
 8–10px for cards, buttons and controls. 12px for centred modals, `14px 14px 0 0` for
-bottom sheets. Set targets are `aspect-[1.35]` rounded rectangles at `rounded-[10px]`;
+bottom sheets. Set targets are rounded rectangles at `rounded-[10px]` (square on the live
+workout card, `aspect-[1.35]` where a logged set renders read-only);
 adherence dots are the only full circles. `rounded-2xl` / `rounded-3xl` /
 `rounded-[2rem]` / `rounded-[2.5rem]` are gone.
 
@@ -184,11 +185,13 @@ map `BarSetupDiagram` uses for the full bar-load diagram (`src/plateStyles.js`).
 the idle screen, from `plannedVolume()` in [utils.js](../src/utils.js) — `weight × sets
 × reps` for Standard's flat entries, summed per-set for Madcow's ramped entries.
 
-**Set targets.** `aspect-[1.35]` rounded rectangles (`rounded-[10px]`, filling their
-flex slot), 20px `font-display font-semibold tabular-nums` number — roughly twice the tap
-area of a circle, and the row reads like a loaded bar rather than five dots. Rebalanced so
-a logged set is readable at arm's length (mid-workout, this is the number a lifter checks
-between sets without picking the phone up):
+**Set targets.** Rounded rectangles (`rounded-[10px]`, filling their flex slot), number in
+`font-display font-semibold tabular-nums`. On the live workout card they are the thing a
+lifter touches between every set, so they are the biggest controls on screen:
+`aspect-square` (about 58×58 at phone width) with a 24px number. Where a logged set
+renders read-only (Log, `EditEntryModal`) they stay `aspect-[1.35]` with a 20px number.
+Either way the row reads like a loaded bar rather than five dots, and a logged set is
+readable at arm's length:
 
 | State | Treatment |
 | --- | --- |
@@ -197,7 +200,8 @@ between sets without picking the phone up):
 | Missed (0 ≤ reps < target) | 2px **dashed** `ink/50` border, `neutral-tint` fill, shows reps achieved, plus a 19px corner badge (`neutral-tint` circle, bold 9px ✕) |
 
 The same three-state treatment is reused everywhere a logged set renders read-only (the
-Log screen's expanded session rows, `EditEntryModal`'s set editor) — one visual language
+Log screen's expanded session rows, `EditEntryModal`'s set editor), and to the warm-up
+card's ticks (unlogged and passed only) — one visual language
 for "a set and whether it landed," not a Train-tab-only pattern.
 
 Never render a slot for a set the program doesn't include. Never becomes red — status
@@ -206,33 +210,73 @@ here is shape (dashed border + badge), not hue.
 **Modals and sheets.** `surface` background, 12px radius centred / `14px 14px 0 0` when
 bottom-anchored, outlined primary action, plain-text secondary. Rep picker and help are
 **bottom sheets** (`items-end` overlay). Keep `role="dialog"`, `aria-modal="true"` and
-`aria-label` on every one. There is no plate-calculator modal — the bar-load diagram is
-an inline accordion on `ExerciseCard` (see below).
+`aria-label` on every one. There is no plate-calculator modal: the live workout card
+always shows its bar (see below).
 
-**ExerciseCard warm-up/bar-setup accordions.** Below the set targets (and below the
-missed-reps note / teaching caption, when present): a faded top rule (`.rule-fade-top`),
-then a `flex justify-between` row of two text-buttons, each ≥36px tall, 12.5px/500 —
-"⌄ Warm-up" (caret before label) and "Bar setup ⌄" (caret after). Inactive text is 45%
-alpha; the open one brightens to `accent-300` and its caret flips from `CaretDown` to
-`CaretUp`. State is `null | 'warm' | 'bar'`, local to the card — opening one closes the
-other. The open panel is a recessed block (`bg-ground/60`, 9px radius, ~14px padding)
-directly below the footer row:
-- **Warm-up:** three rows (13px, tabular) — empty bar (20 kg × 5), prep
-  (`round((20 + (weight−20) × 0.6) / 2.5) × 2.5` kg × 3), and working weight
-  (`accent-300`, weight kg × reps).
-- **Bar setup:** a side-view bar diagram, used on both the start screen and workout
-  cards, built from `calculatePlates` (the same greedy 25/20/15/10/5/2.5/1.25-per-side
-  breakdown used elsewhere) — shaft, collar, one chip per plate (largest first, tallest
-  first), then a sleeve labelled "20". Plate fills are standard muted plate colours
-  scoped to this diagram (and the idle-row `PlateStrip`) only, declared in
-  [plateStyles.js](../src/plateStyles.js): 25 `#a8403e`, 20 `#37628f`, 15 `#b8971f`
-  with `#1a1608` text, 10 `#3a7a53`, 5 `#2a2c38`, 2.5 `#5f636f`, 1.25 `#7c8090`, with
-  light `#e9e9ed` text elsewhere. Plate heights are 118/112/100/88/70/56/44px
-  respectively (the idle-row strip scales these down by /6). The weight is printed on
-  every plate, so colour is never the only cue. Colours here are fixed hex, not theme
-  tokens — the diagram reads the same in light and dark mode. A caption below reads
-  "Per side · 20 kg bar · {total} total", or "Empty bar · 20 kg" when loaded weight is
-  at or below the bar itself.
+**Live workout: one lift at a time.** Mid-workout, Train shows the lift in hand as one
+full `ExerciseCard` and folds every other lift (and the warm-up) to a one-line
+`LiftRow` above or below it, in workout order. Which lift is open is presentation only,
+local to `TrainScreen`; logging, timing and progression all still go through App.
+- **Opening order:** the warm-up (Standard only, see below), then the first lift with a
+  set still to log. Tapping any row opens that lift; finishing a lift you opened by hand
+  hands back to the opening order.
+- **Hold through rest:** after a lift's last set it stays open for one rest interval
+  (`preferredRest`, timed from that set's `setTimes` stamp, since the rest timer stops
+  after a lift's last set), so a missed last set can still be tapped down or
+  long-pressed. Then the next lift comes up by itself. There are no Done/Missed/Undo
+  buttons: the set targets are the controls.
+- **Up next:** while a lift is held, or while the warm-up is open, the next lift's row
+  is outlined in the accent (`border-accent`, 10px radius) and reads "Up next · tap to
+  start" (on the warm-up: "Tap to skip warm-up"). Tapping it moves on early.
+- The rest timer stays the top band. The tab bar never collapses.
+
+**ExerciseCard (the open lift).** `surface`, 10px radius, `ink/14` border. Top to bottom:
+- Kicker `Now · set N of M` (`All M sets logged` once done) with a `?` toggle at the
+  right (Phosphor `Question`, `aria-expanded`). The help panel holds only the set hint
+  ("Tap to log 5 reps. Long-press to set exact count.") and a "How to perform {lift}"
+  link to the technique guide. It is keyed to the set it was opened on, so logging that
+  set or moving to another lift closes it; nothing on the card stays open across sets.
+- Lift name (20px/600). Madcow adds its ramp meta line; a later Standard lift adds
+  "Warm up first: 20 kg × 5, {prep} kg × 3" until its first set is logged.
+- `WeightInput` in the `hero` variant (40px number), centred. Under Madcow it edits the
+  set in progress.
+- `BarLoad`: the bar for the set in progress, always visible (see below).
+- Square set targets, then the missed-reps note when a set is short.
+
+**LiftRow.** One line, ≥52px tall, on a faded rule: name, status (`N of M sets`,
+`5 × 5`, `Done`, or the up-next prompt), one small pip per set, the weight in
+`font-display`, a caret. Pips are 12×8 rounded rectangles: hit is solid accent, missed
+is **dashed** on `neutral-tint`, open is a hollow `ink/32` outline, so status is shape
+as well as colour. A finished lift's row is dimmed.
+
+**Warm-up card.** The first card of a Standard workout, for the opening lift: empty bar
+× 5, then a prep set × 3 at `round((20 + (weight−20) × 0.6) / 2.5) × 2.5` kg
+(`warmupSets` in utils.js). Same layout as `ExerciseCard` with a fixed weight (not
+editable) and square ticks that log in order. Warm-up ticks live in App keyed to the
+session's `startedAt`; they are never saved to the workout or its history. Skipping is
+done from the opening lift's row ("Tap to skip warm-up"); there is no separate skip
+button. Bench, row and the B-day lifts show the one-line "Warm up first" note instead
+of a card. Madcow has no warm-up card: its ramp already climbs from light.
+
+**BarLoad (bar on the live card).** One side of the bar, read left to right: shaft
+stub, collar, plates heaviest first, sleeve. Each plate is drawn at half its
+`PLATE_STYLES` height and 26px wide with its weight printed on it (10.5px/600), so
+colour is never the only cue; past eight plates (over 287.5 kg) plates narrow to fit
+rather than overflow. A caption reads "Per side", or "Empty bar" when nothing is
+loaded. `role="img"` with an aria-label that spells out the plates.
+
+**Idle bar-setup diagram.** `BarSetupDiagram`, on the idle Train screen, is the larger
+version: built from `calculatePlates` (the same greedy 25/20/15/10/5/2.5/1.25-per-side
+breakdown used elsewhere) — shaft, collar, one chip per plate (largest first, tallest
+first), then a sleeve labelled "20". Plate fills are standard muted plate colours
+scoped to the plate diagrams (and the idle-row `PlateStrip`) only, declared in
+[plateStyles.js](../src/plateStyles.js): 25 `#a8403e`, 20 `#37628f`, 15 `#b8971f`
+with `#1a1608` text, 10 `#3a7a53`, 5 `#2a2c38`, 2.5 `#5f636f`, 1.25 `#7c8090`, with
+light `#e9e9ed` text elsewhere. Plate heights are 118/112/100/88/70/56/44px
+respectively (the idle-row strip scales these down by /6, `BarLoad` by /2). Colours
+here are fixed hex, not theme tokens — the diagram reads the same in light and dark
+mode. A caption below reads "Per side · 20 kg bar · {total} total", or "Empty bar ·
+20 kg" when loaded weight is at or below the bar itself.
 
 **Switches.** Custom 46×26 track, 20px knob (`translate-x-[21px]` when on) — accent border,
 `accent-900` track and accent knob when on; `ink/18` border and neutral knob when off.
@@ -386,8 +430,8 @@ always on.
   - The number is a bare `<input inputMode="decimal">`, transparent background, a
     1.5px `ink/18` bottom border that turns accent on focus, a muted "kg" suffix
     beside it.
-  - Two variants: `prominent` (26px/500 number, 56px wide, 44px steppers / 15px icons
-    — Train idle rows and `ExerciseCard`) and `compact` (16px/500 number, 40px
+  - Three variants: `hero` (40px number, 120px wide, 44px steppers / 16px icons, for the open lift on the live workout), `prominent` (26px/500 number, 56px wide, 44px
+    steppers / 15px icons — Train idle rows) and `compact` (16px/500 number, 40px
     steppers / 16px icons — Madcow top sets and the Log modal).
   - **Editing is draft-based, but local to each field.** Focusing the input seeds a
     draft from the current value and selects it; typing only mutates that draft.
@@ -476,8 +520,8 @@ always on.
   "Clear set"). Must work with touch *and* mouse; suppress `contextmenu` on set buttons.
 - A missed set shows the dashed border, the ✕ badge, and a note under the exercise:
   `↳ Missed reps — 62.5 kg holds next session`.
-- The first exercise shows a teaching caption until the first set is logged:
-  "Tap to log all 5 reps · hold a set to pick an exact count".
+- Both gestures are taught behind the open card's `?` toggle: "Tap to log 5 reps.
+  Long-press to set exact count." The panel closes when that set is logged.
 - Animation: only `transition: width 1s linear` on the timer progress line and short
   opacity/transform transitions. No confetti, no celebratory motion.
 

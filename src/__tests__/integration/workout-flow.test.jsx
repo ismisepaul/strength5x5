@@ -3,7 +3,7 @@ import { render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import App from '../../App';
 import { STORAGE_KEY } from '../../constants';
-import { START_BUTTON, startWorkout } from '../helpers/train';
+import { START_BUTTON, startWorkout, setButtons, logAllSets } from '../helpers/train';
 
 beforeEach(() => {
   localStorage.clear();
@@ -282,14 +282,8 @@ describe('Workout Flow', () => {
 
     await startWorkout(user);
 
-    const setButtons = screen.getAllByRole('button').filter(btn => {
-      const label = btn.getAttribute('aria-label');
-      return label && label.startsWith('Set ');
-    });
-
-    for (const btn of setButtons) {
-      await user.click(btn);
-    }
+    // One lift is open at a time; this logs every set, lift by lift.
+    await logAllSets(user);
 
     const finishBtn = screen.getByText('Finish workout');
     expect(finishBtn).not.toBeDisabled();
@@ -321,20 +315,13 @@ describe('Workout Flow', () => {
 
     await startWorkout(user);
 
-    const setButtons = screen.getAllByRole('button').filter(btn => {
-      const label = btn.getAttribute('aria-label');
-      return label && label.startsWith('Set ');
-    });
-
     // Click set 1 of first exercise (squat) -- marks as 5
-    await user.click(setButtons[0]);
+    await user.click(setButtons()[0]);
     // Click again to decrement to 4 (failed)
-    await user.click(setButtons[0]);
+    await user.click(setButtons()[0]);
 
     // Complete all remaining sets with single click (marks as 5)
-    for (let i = 1; i < setButtons.length; i++) {
-      await user.click(setButtons[i]);
-    }
+    await logAllSets(user);
 
     await user.click(screen.getByText('Finish workout'));
 
@@ -414,20 +401,9 @@ describe('Workout Flow', () => {
 
     await startWorkout(user);
 
-    const setButtons = screen.getAllByRole('button').filter(btn => {
-      const label = btn.getAttribute('aria-label');
-      return label && label.startsWith('Set ');
-    });
-
-    await user.click(setButtons[0]);
-    await user.click(setButtons[0]);
-    for (let i = 1; i < 5; i++) {
-      await user.click(setButtons[i]);
-    }
-
-    for (let i = 5; i < setButtons.length; i++) {
-      await user.click(setButtons[i]);
-    }
+    await user.click(setButtons()[0]);
+    await user.click(setButtons()[0]);
+    await logAllSets(user);
 
     await user.click(screen.getByText('Finish workout'));
 

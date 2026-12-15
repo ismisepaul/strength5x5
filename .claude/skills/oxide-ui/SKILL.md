@@ -19,7 +19,8 @@ Visual reference: `docs/design/oxide-prototype.dc.html` (read as markup; `varian
 - **Inter, weight ≤ 600.** No `font-black`. Uppercase only on kickers (9.5–10px, .12–.14em,
   accent, weight 600).
 - **One radius scale:** 8–10px cards/buttons, 12px modals, `14px 14px 0 0` sheets. Set
-  targets are rounded rectangles (`aspect-[1.35]`, 10px radius), not circles. Adherence
+  targets are rounded rectangles (10px radius; square on the live workout, `aspect-[1.35]`
+  where read-only), not circles. Adherence
   dots stay circles.
 - **Primary buttons are a 1px accent outline on transparent.** Never filled. Secondary =
   `ink/18` outline. Tertiary = plain text.

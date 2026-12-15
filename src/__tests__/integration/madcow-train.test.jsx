@@ -3,7 +3,7 @@ import { render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import App from '../../App';
 import { STORAGE_KEY, ACTIVE_WORKOUT_KEY } from '../../constants';
-import { START_BUTTON, startWorkout } from '../helpers/train';
+import { START_BUTTON, startWorkout, logAllSets } from '../helpers/train';
 
 beforeEach(() => {
   localStorage.clear();
@@ -66,10 +66,7 @@ describe('Train tab under Madcow', () => {
     // The top-of-ramp set (set 5) for squat should read its own weight beneath it.
     expect(squatCard().getByText('107.5')).toBeInTheDocument();
 
-    const allSetButtons = screen.getAllByRole('button').filter(btn => (btn.getAttribute('aria-label') || '').startsWith('Set '));
-    for (const btn of allSetButtons) {
-      await user.click(btn);
-    }
+    await logAllSets(user);
 
     await user.click(screen.getByText('Finish workout'));
 
@@ -96,7 +93,7 @@ describe('Train tab under Madcow', () => {
     // Before anything is logged, the control tracks set 1 -- the lightest ramp rung --
     // not the top set.
     expect(squatCard().getByDisplayValue('55')).toBeInTheDocument();
-    expect(squatCard().getByText('Set 1 of 5')).toBeInTheDocument();
+    expect(squatCard().getByText('Now · set 1 of 5')).toBeInTheDocument();
 
     await user.click(squatCard().getByLabelText('Increase Back Squat weight'));
 
@@ -116,7 +113,7 @@ describe('Train tab under Madcow', () => {
     const firstSquatSet = squatCard().getAllByLabelText('Set 1')[0];
     await user.click(firstSquatSet);
     expect(squatCard().getByDisplayValue('67.5')).toBeInTheDocument();
-    expect(squatCard().getByText('Set 2 of 5')).toBeInTheDocument();
+    expect(squatCard().getByText('Now · set 2 of 5')).toBeInTheDocument();
 
     stored = JSON.parse(localStorage.getItem(STORAGE_KEY));
     expect(stored.mcTop.squat).toBe(107.5);
@@ -164,10 +161,7 @@ describe('Train tab under Madcow', () => {
     expect(squat.weight).toBe(110);
     expect(Math.max(...squat.setWeights)).toBe(110);
 
-    const setButtons = screen.getAllByRole('button').filter(btn => (btn.getAttribute('aria-label') || '').startsWith('Set '));
-    for (const btn of setButtons) {
-      await user.click(btn);
-    }
+    await logAllSets(user);
     await user.click(screen.getByText('Finish workout'));
 
     // Finishing Friday applies the queued bump exactly once and clears the queue.
@@ -183,10 +177,7 @@ describe('Train tab under Madcow', () => {
     render(<App />);
 
     await startWorkout(user);
-    const setButtons = screen.getAllByRole('button').filter(btn => (btn.getAttribute('aria-label') || '').startsWith('Set '));
-    for (const btn of setButtons) {
-      await user.click(btn);
-    }
+    await logAllSets(user);
     await user.click(screen.getByText('Finish workout'));
 
     const dialog = await screen.findByRole('dialog', { name: 'Workout complete' });
