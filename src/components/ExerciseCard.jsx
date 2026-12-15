@@ -43,7 +43,13 @@ const ExerciseCard = React.memo(({ ex, exIdx, onToggleSet, onOpenRepPicker, show
     if (pressTimerRef.current) { clearTimeout(pressTimerRef.current); pressTimerRef.current = null; }
   };
 
+  // Sets are logged in order: only the next pending set (or one already logged, to
+  // correct it) takes a tap or long-press. Later unlogged sets stay visible as the plan
+  // but locked until the ones before them are done.
+  const isSetLocked = (setIdx) => ex.setsCompleted[setIdx] === null && setIdx !== firstPendingIndex;
+
   const handlePointerDown = (setIdx) => {
+    if (isSetLocked(setIdx)) return;
     longPressFiredRef.current = false;
     clearPressTimer();
     pressTimerRef.current = setTimeout(() => {
@@ -56,6 +62,7 @@ const ExerciseCard = React.memo(({ ex, exIdx, onToggleSet, onOpenRepPicker, show
 
   const handleClick = (setIdx) => {
     if (longPressFiredRef.current) { longPressFiredRef.current = false; return; }
+    if (isSetLocked(setIdx)) return;
     onToggleSet(exIdx, setIdx);
   };
 
@@ -105,6 +112,7 @@ const ExerciseCard = React.memo(({ ex, exIdx, onToggleSet, onOpenRepPicker, show
           const target = targetReps(ex, ri);
           const passed = r !== null && r === target;
           const missed = r !== null && r < target;
+          const locked = isSetLocked(ri);
           let stateClass;
           if (passed) stateClass = 'border-2 border-accent bg-accent text-ground shadow-[0_0_0_3px_var(--color-accent-900)]';
           else if (missed) stateClass = 'border-2 border-dashed border-ink/50 bg-neutral-tint text-ink';
@@ -118,8 +126,9 @@ const ExerciseCard = React.memo(({ ex, exIdx, onToggleSet, onOpenRepPicker, show
                 onPointerLeave={handlePointerUp}
                 onPointerCancel={handlePointerUp}
                 onContextMenu={(e) => e.preventDefault()}
+                disabled={locked}
                 aria-label={`Set ${ri + 1}${r !== null ? `, ${r} reps` : ''}`}
-                className={`relative w-full aspect-[1.35] rounded-[10px] flex items-center justify-center transition-all touch-manipulation active:scale-90 ${stateClass}`}
+                className={`relative w-full aspect-[1.35] rounded-[10px] flex items-center justify-center transition-all touch-manipulation ${locked ? 'opacity-35' : 'active:scale-90'} ${stateClass}`}
               >
                 <span className="font-display text-[20px] font-semibold tabular-nums">{r !== null ? r : target}</span>
                 {missed && (
