@@ -2,11 +2,12 @@ import React, { useState, lazy, Suspense } from 'react';
 import { useTranslation } from 'react-i18next';
 import { CaretRight } from '@phosphor-icons/react';
 import { EXPECTED_WEIGHT_KEYS } from '../constants';
-import { normalizePreset } from '../utils';
+import { normalizePreset, formatKg } from '../utils';
 import { getProgram, PROGRAM_IDS, programAllLiftIds } from '../programs';
 import { buildExerciseTimeline, buildBig3Timeline, getWeightDelta, filterByRange, STATS_RANGES } from '../utils/chartData';
 import Sparkline from '../components/Sparkline';
 import Segmented from '../components/Segmented';
+import WeightFigure from '../components/WeightFigure';
 // Recharts is ~460 kB of the bundle and only the detail chart needs it, so it
 // loads on the first tap into a lift rather than on app start.
 const StatsChart = lazy(() => import('../components/StatsChart'));
@@ -20,7 +21,9 @@ const StatsScreen = ({
 }) => {
   const { t } = useTranslation();
   const mutedClass = 'text-ink/62';
-  const cardClass = 'w-full p-4 rounded-[10px] border flex justify-between items-center active:scale-[0.98] transition-transform bg-surface border-ink/14';
+  // A lift row opens its chart, so it wears the LiftRow shell: the app's one "row that
+  // opens something" (design-system.md §3).
+  const cardClass = 'w-full min-h-[56px] px-3 py-2.5 rounded-[10px] border flex justify-between items-center gap-3 active:scale-[0.99] active:bg-ink/5 transition-transform bg-surface border-ink/14';
 
   // Owned here rather than inside StatsChart so the sparklines below and the detail
   // chart read the same selection -- picking a range in either place keeps it picked
@@ -37,7 +40,7 @@ const StatsScreen = ({
     <div className="space-y-6">
       {history.length === 0 ? (
         <div className="py-20 text-center px-10">
-          <h2 className="font-display font-semibold tracking-[-0.025em] text-lg mb-2">{t('stats.noStats')}</h2>
+          <h2 className="font-display font-semibold tracking-[-0.025em] text-heading mb-2">{t('stats.noStats')}</h2>
           <p className={`text-card leading-relaxed ${mutedClass}`}>{t('stats.noStatsBody')}</p>
         </div>
       ) : (
@@ -62,15 +65,15 @@ const StatsScreen = ({
                   <button onClick={() => setStatsView('big3')} className="w-full p-4 rounded-[10px] border text-left active:scale-[0.98] transition-transform bg-surface border-ink/14">
                     <div className="flex items-center justify-between mb-2">
                       <p className="font-mono text-kicker font-bold uppercase tracking-[0.14em] text-accent-300">{t('stats.big3Total')}</p>
-                      <CaretRight size={18} className={mutedClass} />
+                      <CaretRight size={16} className={mutedClass} />
                     </div>
                     <div className="flex items-end justify-between gap-3 mb-4">
                       <div className="flex items-baseline gap-2 flex-wrap">
-                        <p className="font-display font-semibold text-hero tabular-nums">{big3Total}kg</p>
+                        <WeightFigure value={big3Total} size="weight" />
                         {big3Delta !== null && (
                           <>
                             <span className={`text-meta px-2 py-0.5 rounded-md whitespace-nowrap ${big3Delta === 0 ? mutedClass : 'text-accent-300 bg-accent-900'}`}>
-                              {big3Delta === 0 ? t('stats.held') : `${big3Delta > 0 ? '+' : ''}${big3Delta}kg`}
+                              {big3Delta === 0 ? t('stats.held') : formatKg(`${big3Delta > 0 ? '+' : ''}${big3Delta}`)}
                             </span>
                             <span className={`text-tab whitespace-nowrap ${mutedClass}`}>{t('stats.vsLastWorkout')}</span>
                           </>
@@ -83,8 +86,8 @@ const StatsScreen = ({
                     <div className="flex items-center gap-4 pt-3 rule-fade-top">
                       {BIG3_IDS.map(id => (
                         <div key={id} className="flex-1 min-w-0">
-                          <p className={`text-tab uppercase tracking-wide truncate ${mutedClass}`}>{t('exercises.' + id)}</p>
-                          <p className="font-display font-semibold text-body tabular-nums">{weights[id]}kg</p>
+                          <p className={`text-meta truncate ${mutedClass}`}>{t('exercises.' + id)}</p>
+                          <WeightFigure value={weights[id]} />
                         </div>
                       ))}
                     </div>
@@ -115,21 +118,18 @@ const StatsScreen = ({
                           <p className={`text-meta leading-snug mt-1 ${mutedClass}`}>{t('stats.noSessionsForLift')}</p>
                         )}
                         {isExtra && (
-                          <p className={`text-tab uppercase tracking-wide mt-0.5 ${mutedClass}`}>{t('stats.fromProgram', { program: otherProgramName })}</p>
+                          <p className={`text-tab mt-0.5 ${mutedClass}`}>{t('stats.fromProgram', { program: otherProgramName })}</p>
                         )}
                       </div>
                       <div className="flex items-center gap-3 shrink-0">
                         {rangedTimeline.length >= 2 && <Sparkline values={rangedTimeline.map(p => p.weight)} width={48} height={20} className="text-accent-300" />}
                         <div className="text-right">
-                          <p className="font-display font-semibold text-[17px] tabular-nums text-accent-300">{weights[id]}kg</p>
+                          <WeightFigure value={weights[id]} />
                           {delta !== null && (
-                            <>
-                              <p className={`text-tab ${mutedClass}`}>{delta === 0 ? t('stats.held') : `${delta > 0 ? '+' : ''}${delta}kg`}</p>
-                              <p className={`text-tab ${mutedClass}`}>{t('stats.vsLastWorkout')}</p>
-                            </>
+                            <p className={`text-tab ${mutedClass}`}>{delta === 0 ? t('stats.held') : formatKg(`${delta > 0 ? '+' : ''}${delta}`)}</p>
                           )}
                         </div>
-                        <CaretRight size={18} className={mutedClass} />
+                        <CaretRight size={16} className={mutedClass} />
                       </div>
                     </button>
                   );

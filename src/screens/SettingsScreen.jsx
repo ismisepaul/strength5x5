@@ -107,7 +107,7 @@ const SettingsScreen = ({
             return (
               <>
                 <div className="flex items-center justify-between gap-3 mb-1">
-                  <p className="text-[17px] font-semibold truncate">{t('options.googleDrive')}</p>
+                  <p className="text-row font-semibold truncate">{t('options.googleDrive')}</p>
                   <span className={`flex items-center gap-1.5 shrink-0 text-meta font-medium ${driveState === 'connected' ? 'text-accent-300' : mutedClass}`}>
                     <DriveDot state={driveState} /> {statusLabel}
                   </span>

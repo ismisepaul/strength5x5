@@ -1,5 +1,6 @@
 import React from 'react';
 import { CaretDown } from '@phosphor-icons/react';
+import WeightFigure from './WeightFigure';
 
 // A lift (or the warm-up) that isn't the one in hand, folded to one line on the live
 // workout: name, a status line, a pip per set and the weight. Tapping it brings that
@@ -24,8 +25,8 @@ const LiftRow = ({ name, status, weight, pips, upNext = false, onClick, ariaLabe
     className={`w-full min-h-[56px] px-3 flex items-center gap-3 text-left rounded-[10px] border bg-surface transition-transform active:scale-[0.99] active:bg-ink/5 ${upNext ? 'border-accent' : 'border-ink/14'}`}
   >
     <span className="flex-1 min-w-0 flex flex-col gap-0.5">
-      <span className={`text-card font-medium truncate ${muted ? 'text-ink/62' : ''}`}>{name}</span>
-      <span className={`text-[12.5px] truncate ${upNext ? 'text-accent-300' : 'text-ink/62'}`}>{status}</span>
+      <span className={`font-display text-card font-semibold tracking-[-0.025em] truncate ${muted ? 'text-ink/62' : ''}`}>{name}</span>
+      <span className={`text-meta truncate ${upNext ? 'text-accent-300' : 'text-ink/62'}`}>{status}</span>
     </span>
     {pips.length > 0 && (
       <span aria-hidden="true" className="flex gap-1 shrink-0">
@@ -34,10 +35,8 @@ const LiftRow = ({ name, status, weight, pips, upNext = false, onClick, ariaLabe
         ))}
       </span>
     )}
-    <span className="min-w-16 text-right font-display text-[17px] font-semibold tabular-nums shrink-0">
-      {weight} <span className="font-sans text-[12px] font-normal text-ink/62">kg</span>
-    </span>
-    <CaretDown size={15} weight="bold" aria-hidden="true" className={`shrink-0 ${upNext ? 'text-accent-300' : 'text-ink/62'}`} />
+    <WeightFigure value={weight} className="min-w-16 text-right shrink-0" />
+    <CaretDown size={16} aria-hidden="true" className={`shrink-0 ${upNext ? 'text-accent-300' : 'text-ink/62'}`} />
   </button>
 );
 

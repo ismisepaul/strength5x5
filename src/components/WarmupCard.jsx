@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { Info, Question } from '@phosphor-icons/react';
 import { MAX_SETS } from '../constants';
 import BarLoad from './BarLoad';
+import WeightFigure from './WeightFigure';
 
 // The first card of a Standard workout: warm-up sets for the opening lift, ticked like
 // work sets but never saved or counted toward progression. The opening lift's row
@@ -30,10 +31,9 @@ const WarmupCard = ({ liftId, sets, done, onToggle, onOpenGuide }) => {
           className={`w-9 h-9 -my-2 -mr-2.5 flex items-center justify-center ${helpOpen ? 'text-accent-300' : 'text-ink/50'}`}
         ><Question size={17} /></button>
       </div>
-      <h3 className="font-display font-semibold tracking-[-0.025em] text-[20px] mt-1.5 truncate">{t('workout.warmupTitle', { exercise: exName })}</h3>
-      <p className="mt-2 flex items-baseline justify-center gap-1">
-        <span className="font-display text-[40px] leading-none font-semibold tabular-nums text-accent-300">{sets[currentIdx].weight}</span>
-        <span className="text-[13px] text-ink/62">kg</span>
+      <h3 className="font-display font-semibold tracking-[-0.025em] text-heading mt-1.5 truncate">{t('workout.warmupTitle', { exercise: exName })}</h3>
+      <p className="mt-2 flex justify-center">
+        <WeightFigure value={sets[currentIdx].weight} size="weight" className="text-accent-300" />
       </p>
 
       <div className="mt-3">
@@ -54,20 +54,20 @@ const WarmupCard = ({ liftId, sets, done, onToggle, onOpenGuide }) => {
                 aria-label={t(done[i] ? 'workout.warmupSetDoneAria' : 'workout.warmupSetAria', { n: i + 1, reps: s.reps, weight: s.weight })}
                 className={`w-full aspect-[1.35] rounded-[10px] flex items-center justify-center transition-all touch-manipulation ${locked ? 'opacity-35' : 'active:scale-90'} ${stateClass}`}
               >
-                <span className="font-display text-[20px] font-semibold tabular-nums">{s.reps}</span>
+                <span className="font-display text-heading font-semibold tabular-nums">{s.reps}</span>
               </button>
-              <span className="font-display text-kicker tabular-nums text-ink/62">{s.weight}</span>
+              <span className="text-tab tabular-nums text-ink/62">{s.weight}</span>
             </div>
           );
         })}
       </div>
       {helpOpen && (
         <div className="mt-3">
-          <p className="text-[12.5px] leading-snug text-ink/62">{t('workout.warmupHint')}</p>
-          <p className="text-[12.5px] leading-snug mt-1 text-ink/62">{t('workout.rowHint')}</p>
+          <p className="text-meta leading-snug text-ink/62">{t('workout.warmupHint')}</p>
+          <p className="text-meta leading-snug mt-1 text-ink/62">{t('workout.rowHint')}</p>
           <button
             onClick={onOpenGuide}
-            className="flex items-center gap-1 min-h-9 mt-1 text-[12.5px] font-medium text-accent-300"
+            className="flex items-center gap-1 min-h-9 mt-1 text-meta font-medium text-accent-300"
           ><Info size={13} /> {t('technique.openAria', { exercise: exName })}</button>
         </div>
       )}

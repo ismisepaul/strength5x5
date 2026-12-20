@@ -168,9 +168,15 @@ describe('WeightInput', () => {
       expect(screen.getByText('Top set')).toBeInTheDocument();
     });
 
-    it('omits the caption in the compact variant, used inside already-labelled rows', () => {
-      render(<WeightInput {...defaultProps} caption="Top set" variant="compact" />);
+    it('omits the caption in the hero variant, whose card already names the lift', () => {
+      render(<WeightInput {...defaultProps} caption="Top set" variant="hero" />);
       expect(screen.queryByText('Top set')).not.toBeInTheDocument();
+    });
+
+    it('draws every editable list weight at the one editable size (no compact variant)', () => {
+      render(<WeightInput {...defaultProps} variant="prominent" />);
+      expect(screen.getByLabelText('Back Squat weight in kilograms')).toHaveClass('text-edit');
+      expect(screen.getAllByRole('button')[0]).toHaveClass('w-11', 'h-11');
     });
 
     it('shows no caption when none is given', () => {

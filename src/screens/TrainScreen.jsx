@@ -6,8 +6,8 @@ import { getProgram, topWeightOf } from '../programs';
 import { plannedVolume, targetReps, warmupSets } from '../utils';
 import { getWeekVerdict } from '../utils/chartData';
 import WeightInput from '../components/WeightInput';
-import BarSetupDiagram from '../components/BarSetupDiagram';
-import PlateStrip from '../components/PlateStrip';
+import BarLoad from '../components/BarLoad';
+import WeightFigure from '../components/WeightFigure';
 import ExerciseCard from '../components/ExerciseCard';
 import WarmupCard from '../components/WarmupCard';
 import LiftRow from '../components/LiftRow';
@@ -207,7 +207,7 @@ const ActiveWorkout = ({
         {items.slice(openIdx + 1).map(renderItem)}
       </div>
       <div className="pt-4 flex flex-col items-center">
-        <button onClick={finishWorkout} disabled={!allDone} className={`w-full h-[52px] rounded-lg border font-medium text-[15.5px] ${allDone ? 'border-accent text-accent-300 active:scale-[0.98]' : 'border-ink/12 text-ink/30'}`}>{t('workout.finishWorkout')}</button>
+        <button onClick={finishWorkout} disabled={!allDone} className={`w-full h-[52px] rounded-lg border font-medium text-card ${allDone ? 'border-accent text-accent-300 active:scale-[0.98]' : 'border-ink/12 text-ink/30'}`}>{t('workout.finishWorkout')}</button>
         {!allDone && <p className="text-meta text-center mt-3 text-ink/62">{t('workout.completeAllSets')}</p>}
         <button onClick={() => setShowCancelModal(true)} className="mt-8 w-full min-h-[44px] flex items-center justify-center text-card text-ink/62">{t('workout.discardWorkout')}</button>
       </div>
@@ -285,13 +285,13 @@ const TrainScreen = ({
                         className="flex flex-col items-start min-h-[44px] text-left flex-1 min-w-0 pr-3"
                       >
                         <div className="flex items-center gap-1.5 min-w-0">
-                          <p className="text-[16px] font-medium truncate">{exName}</p>
-                          <CaretDown size={12} weight="bold" className={`shrink-0 opacity-35 transition-transform ${isBarSetupOpen ? 'rotate-180' : ''}`} />
+                          <p className="font-display text-card font-semibold tracking-[-0.025em] truncate">{exName}</p>
+                          <CaretDown size={16} className={`shrink-0 text-ink/62 transition-transform ${isBarSetupOpen ? 'rotate-180' : ''}`} />
                         </div>
-                        <p className="text-[12.5px] text-ink/62">
+                        <p className="text-meta text-ink/62">
                           {isMadcow ? (day === 'C' ? t('workout.dayCMeta') : t('workout.rampSetsMeta', { sets: ex.sets, from: Math.min(...ex.setWeights), to: topWeight })) : `${ex.sets} × ${ex.reps}`}
                         </p>
-                        <PlateStrip weight={topWeight} />
+                        <BarLoad weight={topWeight} size="mini" />
                       </button>
                       <WeightInput
                         value={isMadcow ? mcTop[liftId] : weights[liftId]}
@@ -306,11 +306,11 @@ const TrainScreen = ({
                     </div>
                     {isBarSetupOpen && (
                       <div className="mt-3 rounded-[9px] p-3.5 bg-surface/70">
-                        <BarSetupDiagram weight={topWeight} />
+                        <BarLoad weight={topWeight} />
                         <button
                           onClick={() => setGuideLift(liftId)}
                           aria-label={t('technique.openAria', { exercise: exName })}
-                          className="flex items-center gap-1 min-h-9 mt-3 text-[12.5px] font-medium text-accent-300"
+                          className="flex items-center gap-1 min-h-9 mt-2 text-meta font-medium text-accent-300"
                         ><Info size={13} /> {t('technique.open')}</button>
                       </div>
                     )}
@@ -319,7 +319,7 @@ const TrainScreen = ({
                 })}</div>
                 <div className="flex justify-between items-baseline px-0.5 pb-3.5">
                   <span className="font-mono text-kicker font-bold uppercase tracking-[0.14em] text-ink/62">{t('workout.plannedLoad')}</span>
-                  <span className="font-display font-semibold text-[20px] tabular-nums text-accent-300">{plannedVolume(dayExercises).toLocaleString()} <span className="text-meta text-ink/62">kg</span></span>
+                  <WeightFigure value={plannedVolume(dayExercises).toLocaleString()} mono />
                 </div>
               </>
             );
@@ -333,12 +333,12 @@ const TrainScreen = ({
             <VerdictIcon size={13} weight={verdictAccent ? 'fill' : 'regular'} className="shrink-0" />
             <span className="font-mono text-kicker font-bold uppercase tracking-[0.14em] truncate">{verdictText}</span>
             <WeekPips done={verdict.done} className="ml-auto shrink-0" />
-            <CaretRight size={13} className="text-ink/40 shrink-0" />
+            <CaretRight size={16} className="text-ink/62 shrink-0" />
           </button>
           <button
             onClick={() => startAnyway ? setConfirmExtra(true) : startWorkout()}
             disabled={trainedToday}
-            className={`w-full h-[54px] rounded-lg border font-medium text-[16px] flex items-center justify-center gap-2 transition-opacity ${trainedToday ? 'border-accent text-accent opacity-35' : `active:scale-[0.98] ${startAnyway ? 'border-ink/26 text-ink/62' : 'border-accent text-accent'}`}`}
+            className={`w-full h-[54px] rounded-lg border font-medium text-card flex items-center justify-center gap-2 transition-opacity ${trainedToday ? 'border-accent text-accent opacity-35' : `active:scale-[0.98] ${startAnyway ? 'border-ink/26 text-ink/62' : 'border-accent text-accent'}`}`}
           ><Play size={18} weight="fill" /> {trainedToday ? t('workout.trainedToday') : startAnyway ? t('workout.startAnyway') : t('workout.startWorkout')}</button>
           {trainedToday && <p className="text-meta text-center mt-3 text-ink/50">{t('workout.alreadyTrained')}</p>}
           {confirmExtra && (

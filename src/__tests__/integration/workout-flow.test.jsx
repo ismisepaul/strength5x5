@@ -123,14 +123,14 @@ describe('Workout Flow', () => {
     expect(screen.queryByText(/Per side/)).not.toBeInTheDocument();
 
     await user.click(screen.getByText('Back Squat'));
-    expect(screen.getByText('Per side · 20 kg bar · 60 total')).toBeInTheDocument();
+    expect(screen.getByRole('img', { name: 'Bar loaded with 20 kg per side' })).toBeInTheDocument();
 
     await user.click(screen.getByText('Bench Press'));
     expect(screen.getByText('Empty bar · 20 kg')).toBeInTheDocument();
-    expect(screen.getByText('Per side · 20 kg bar · 60 total')).toBeInTheDocument();
+    expect(screen.getByRole('img', { name: 'Bar loaded with 20 kg per side' })).toBeInTheDocument();
 
     await user.click(screen.getByText('Back Squat'));
-    expect(screen.queryByText('Per side · 20 kg bar · 60 total')).not.toBeInTheDocument();
+    expect(screen.queryByRole('img', { name: 'Bar loaded with 20 kg per side' })).not.toBeInTheDocument();
     expect(screen.getByText('Empty bar · 20 kg')).toBeInTheDocument();
   });
 
@@ -151,11 +151,11 @@ describe('Workout Flow', () => {
     render(<App />);
 
     await user.click(screen.getByText('Back Squat'));
-    expect(screen.getByText('Per side · 20 kg bar · 60 total')).toBeInTheDocument();
+    expect(screen.getByRole('img', { name: 'Bar loaded with 20 kg per side' })).toBeInTheDocument();
 
     await user.click(screen.getByLabelText('Increase Back Squat weight'));
     expect(screen.getByDisplayValue('62.5')).toBeInTheDocument();
-    expect(screen.getByText('Per side · 20 kg bar · 62.5 total')).toBeInTheDocument();
+    expect(screen.getByRole('img', { name: 'Bar loaded with 20 + 1.25 kg per side' })).toBeInTheDocument();
   });
 
   it('accepts comma decimals and snaps the committed weight to the nearest 2.5kg', async () => {
@@ -407,7 +407,7 @@ describe('Workout Flow', () => {
 
     await user.click(screen.getByText('Finish workout'));
 
-    expect(screen.getByText(/stays at 60kg/)).toBeInTheDocument();
+    expect(screen.getByText(/stays at 60 kg/)).toBeInTheDocument();
 
     let stored = JSON.parse(localStorage.getItem(STORAGE_KEY));
     expect(stored.weights.squat).toBe(60);

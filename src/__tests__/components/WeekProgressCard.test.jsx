@@ -1,3 +1,4 @@
+import { weightText } from '../helpers/weight';
 import { describe, it, expect } from 'vitest';
 import { render, screen } from '@testing-library/react';
 import WeekProgressCard from '../../components/WeekProgressCard';
@@ -48,7 +49,7 @@ describe('WeekProgressCard', () => {
         increments={{ squat: 2.5 }}
       />
     );
-    expect(screen.getByText('50 → 57.5 kg')).toBeInTheDocument();
+    expect(screen.getByText(weightText('50 → 57.5 kg'))).toBeInTheDocument();
   });
 
   it('shows a flat current top set for a ramped program, never a projection', () => {
@@ -63,14 +64,14 @@ describe('WeekProgressCard', () => {
         increments={{ squat: 2.5 }}
       />
     );
-    expect(screen.getByText('90 kg')).toBeInTheDocument();
+    expect(screen.getByText(weightText('90 kg'))).toBeInTheDocument();
     expect(screen.queryByText(/→/)).not.toBeInTheDocument();
   });
 
   it('shows the live current weight when no remaining session touches the lift', () => {
     const history = [session('2024-01-15', [['squat', 50, [5, 5, 5, 5, 5]]])];
     render(<WeekProgressCard history={history} liftIds={['squat']} weights={{ squat: 52.5 }} remainingSessionLiftIds={[['bench']]} increments={{ squat: 2.5 }} />);
-    expect(screen.getByText('52.5 kg')).toBeInTheDocument();
+    expect(screen.getByText(weightText('52.5 kg'))).toBeInTheDocument();
   });
 
   it('shows a miss chip and "holds" wording for a held lift, from the latest session\'s own miss flag', () => {
@@ -84,7 +85,7 @@ describe('WeekProgressCard', () => {
     const history = [session('2024-01-15', [['deadlift', 85, [5]]])];
     render(<WeekProgressCard history={history} liftIds={['deadlift']} weights={{ deadlift: 77.5 }} remainingSessionLiftIds={[['deadlift']]} increments={{ deadlift: 5 }} />);
     expect(screen.getByText('Deload')).toBeInTheDocument();
-    expect(screen.getByText('85 → 77.5 kg')).toBeInTheDocument();
+    expect(screen.getByText(weightText('85 → 77.5 kg'))).toBeInTheDocument();
   });
 
   it('omits a lift from the card when it has never been trained', () => {

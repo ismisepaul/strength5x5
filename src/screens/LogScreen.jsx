@@ -1,12 +1,13 @@
 import React from 'react';
 import { useTranslation } from 'react-i18next';
-import { Plus, CaretDown, CaretRight, PencilSimple, Trash, Flame } from '@phosphor-icons/react';
-import { formatDuration, targetReps } from '../utils';
+import { Plus, CaretDown, PencilSimple, Trash, Flame } from '@phosphor-icons/react';
+import { formatDuration, targetReps, KG_SPACE } from '../utils';
 import { MAX_SETS } from '../constants';
 import { getProgram, programAllLiftIds } from '../programs';
 import { getWorkoutStats, getRemainingSessionLiftIds, groupHistory, sessionTonnage, monthlySessionCounts } from '../utils/chartData';
 import Segmented from '../components/Segmented';
 import WeekProgressCard from '../components/WeekProgressCard';
+import WeightFigure from '../components/WeightFigure';
 
 // A session's day+date sits in a fixed left column, program/workout/meta in the middle,
 // and the outcome (all reps, or a dashed miss chip -- shape, not hue) on the right.
@@ -21,13 +22,13 @@ const LogEntry = ({ session: s, isExpanded, onToggle, onEdit, onDelete, mutedCla
     <div>
       <button onClick={onToggle} aria-expanded={isExpanded} className="w-full text-left p-4 rounded-[10px] border active:scale-[0.98] transition-transform bg-surface border-ink/14 flex gap-3 items-start">
         <div className="flex flex-col items-center w-10 shrink-0 pt-0.5">
-          <span className={`text-[12.5px] ${mutedClass}`}>{date.toLocaleDateString(undefined, { weekday: 'short' })}</span>
+          <span className={`text-meta ${mutedClass}`}>{date.toLocaleDateString(undefined, { weekday: 'short' })}</span>
           <span className="font-mono text-card font-bold tabular-nums">{date.getDate()}</span>
         </div>
         <div className="flex-1 min-w-0">
           <span className="font-mono text-kicker font-bold uppercase tracking-[0.14em] text-accent-300">{t(getProgram(s.preset).nameKey)}</span>
           <p className="font-display font-semibold tracking-[-0.025em] text-card mt-0.5">{t(`workout.type${s.type}`)}</p>
-          <p className={`text-meta mt-0.5 ${mutedClass}`}>{s.duration ? `${formatDuration(s.duration, t)} · ` : ''}<span className="font-mono">{tonnage.toLocaleString()} {t('log.tonnage')}</span></p>
+          <p className={`text-meta mt-0.5 ${mutedClass}`}>{s.duration ? `${formatDuration(s.duration, t)} · ` : ''}<span className="font-mono">{tonnage.toLocaleString()}{KG_SPACE}{t('log.tonnage')}</span></p>
         </div>
         <div className="flex items-center gap-2 shrink-0 pt-0.5">
           {missCount === 0 ? (
@@ -35,7 +36,7 @@ const LogEntry = ({ session: s, isExpanded, onToggle, onEdit, onDelete, mutedCla
           ) : (
             <span className="text-meta whitespace-nowrap px-2 py-1 rounded-md border border-dashed border-ink/40 text-ink/62">{t('log.miss', { count: missCount })}</span>
           )}
-          {isExpanded ? <CaretDown size={17} className={mutedClass} /> : <CaretRight size={17} className={mutedClass} />}
+          <CaretDown size={16} className={`${mutedClass} transition-transform ${isExpanded ? 'rotate-180' : ''}`} />
         </div>
       </button>
       {isExpanded && (
@@ -43,8 +44,8 @@ const LogEntry = ({ session: s, isExpanded, onToggle, onEdit, onDelete, mutedCla
           {s.exercises.map(ex => (
             <div key={ex.id}>
               <div className="flex items-center justify-between mb-1.5">
-                <span className={`text-meta ${mutedClass}`}>{t('exercises.' + ex.id)}</span>
-                <span className="font-display font-semibold text-meta tabular-nums text-accent-300">{ex.weight}kg</span>
+                <span className="font-display text-card font-semibold tracking-[-0.025em]">{t('exercises.' + ex.id)}</span>
+                <WeightFigure value={ex.weight} />
               </div>
               <div className="flex gap-1.5">
                 {ex.setsCompleted.map((r, ri) => {
@@ -62,7 +63,7 @@ const LogEntry = ({ session: s, isExpanded, onToggle, onEdit, onDelete, mutedCla
                       style={{ width: `calc((100% - ${6 * (MAX_SETS - 1)}px) / ${MAX_SETS})` }}
                       className={`aspect-[1.35] rounded-[10px] flex items-center justify-center ${stateClass}`}
                     >
-                      <span className="font-display text-[13px] font-semibold tabular-nums">{r !== null ? r : target}</span>
+                      <span className="font-display text-heading font-semibold tabular-nums">{r !== null ? r : target}</span>
                     </div>
                   );
                 })}
@@ -122,7 +123,7 @@ const LogScreen = ({
     <button
       onClick={handleAddWorkout}
       aria-label={t('modals.addWorkout')}
-      className="h-10 px-3.5 rounded-lg border border-accent text-accent-300 text-[13.5px] font-medium flex items-center gap-1.5 active:scale-95 transition-transform"
+      className="h-10 px-3.5 rounded-lg border border-accent text-accent-300 text-body font-medium flex items-center gap-1.5 active:scale-95 transition-transform"
     ><Plus size={16} /> {t('modals.addWorkout')}</button>
   );
 
@@ -180,8 +181,8 @@ const LogScreen = ({
               className="w-full flex items-center justify-between px-1 py-2.5 active:scale-[0.99] transition-all"
             >
               <div className="flex items-center gap-2.5">
-                {expandedGroups[group.key] ? <CaretDown size={16} className={mutedClass} /> : <CaretRight size={16} className={mutedClass} />}
-                <span className="text-[13.5px] font-semibold">{group.key}</span>
+                <CaretDown size={16} className={`${mutedClass} transition-transform ${expandedGroups[group.key] ? 'rotate-180' : ''}`} />
+                <span className="text-body font-semibold">{group.key}</span>
               </div>
               <span className={`text-meta whitespace-nowrap ${mutedClass}`}>{t('log.sessionCount', { count: group.entries.length })} · {(groupTonnage / 1000).toFixed(1)} t</span>
             </button>
@@ -195,7 +196,7 @@ const LogScreen = ({
                       style={{ height: `${7 + count * 5}px` }}
                       className={`w-full rounded-t-[3px] ${count > 0 ? 'border border-accent bg-accent-900' : 'border border-ink/26'}`}
                     />
-                    <span className={`text-[10px] ${mutedClass}`}>{new Date(2000, m, 1).toLocaleDateString(undefined, { month: 'narrow' })}</span>
+                    <span className={`text-kicker ${mutedClass}`}>{new Date(2000, m, 1).toLocaleDateString(undefined, { month: 'narrow' })}</span>
                   </div>
                 ))}
               </div>

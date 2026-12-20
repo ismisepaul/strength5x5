@@ -6,6 +6,7 @@ import { MAX_SETS } from '../../constants';
 import { evaluateWorkoutOutcome } from '../../progression';
 import { getProgram, topWeightOf } from '../../programs';
 import WeightInput from '../WeightInput';
+import WeightFigure from '../WeightFigure';
 import Sheet from './Sheet';
 import { Z_EDIT_ENTRY } from './zIndex';
 
@@ -53,14 +54,14 @@ const EditEntryModal = ({
     >
     <div className="max-h-[75vh] overflow-y-auto">
       <div className="flex justify-between items-center mb-6">
-        <h3 className="font-display font-semibold tracking-[-0.025em] text-lg">{isNewEntry ? t('modals.addWorkout') : t('modals.editWorkout')}</h3>
+        <h3 className="font-display font-semibold tracking-[-0.025em] text-heading">{isNewEntry ? t('modals.addWorkout') : t('modals.editWorkout')}</h3>
         <button onClick={handleClose} aria-label="Close edit modal" className="w-10 h-10 rounded-lg border flex items-center justify-center border-ink/26 text-ink"><X size={18} /></button>
       </div>
 
       {isNewEntry && (
         <div className="mb-6">
           <div className="flex items-center justify-between mb-2">
-            <label className="text-meta uppercase tracking-[0.12em] text-ink/62">{t('modals.workoutType')}</label>
+            <label className="text-meta text-ink/62">{t('modals.workoutType')}</label>
             <span className="text-meta text-ink/62">{t(entryProg.nameKey)}</span>
           </div>
           <div className="flex gap-2">
@@ -68,7 +69,7 @@ const EditEntryModal = ({
               <button
                 key={wt}
                 onClick={() => setEditingEntry(prev => ({ ...prev, session: { ...prev.session, ...rebuildEntryFor(wt) } }))}
-                className={`flex-1 py-3 rounded-lg text-card font-medium transition-all border ${editingEntry.session.type === wt ? 'border-accent text-accent-300 bg-accent-900' : 'border-ink/26 text-ink/60'}`}
+                className={`flex-1 py-3 rounded-lg text-card font-medium transition-all border ${editingEntry.session.type === wt ? 'border-accent text-accent-300 bg-accent-900' : 'border-ink/26 text-ink/62'}`}
               >{t(`workout.type${wt}`)}</button>
             ))}
           </div>
@@ -76,7 +77,7 @@ const EditEntryModal = ({
       )}
 
       <div className="mb-6">
-        <label className="text-meta uppercase tracking-[0.12em] block mb-2 text-ink/62">{t('modals.date')}</label>
+        <label className="text-meta block mb-2 text-ink/62">{t('modals.date')}</label>
         <input
           type="date"
           value={editingEntry.session.date.slice(0, 10)}
@@ -88,18 +89,18 @@ const EditEntryModal = ({
           }}
           className={`w-full p-3 rounded-lg text-card border ${dateConflict || isFutureDate ? 'border-dashed border-ink/50' : 'border-ink/26'} bg-surface-deep text-ink`}
         />
-        {dateConflict && <p className="text-body mt-2 text-ink/60">{t('modals.dateConflict')}</p>}
-        {isFutureDate && <p className="text-body mt-2 text-ink/60">{t('modals.futureDate')}</p>}
+        {dateConflict && <p className="text-body mt-2 text-ink/62">{t('modals.dateConflict')}</p>}
+        {isFutureDate && <p className="text-body mt-2 text-ink/62">{t('modals.futureDate')}</p>}
       </div>
 
       <div className="space-y-3 mb-6">
         {editingEntry.session.exercises.map((ex, exIdx) => (
           <div key={ex.id} className="p-4 rounded-lg border bg-surface-deep border-ink/14">
-            <p className="font-display font-semibold tracking-[-0.025em] text-body mb-3">{t('exercises.' + ex.id)}</p>
+            <p className="font-display font-semibold tracking-[-0.025em] text-card mb-3">{t('exercises.' + ex.id)}</p>
             <div className="flex justify-between items-center mb-3">
-              <span className="text-meta uppercase text-ink/62">{t('modals.weightLabel')}</span>
+              <span className="text-meta text-ink/62">{t('modals.weightLabel')}</span>
               {entryProg.ramped ? (
-                <span className="font-display font-semibold text-card tabular-nums text-accent-300">{topWeightOf(ex)}kg</span>
+                <WeightFigure value={topWeightOf(ex)} />
               ) : (
                 <WeightInput
                   value={ex.weight}
@@ -111,12 +112,12 @@ const EditEntryModal = ({
                     return { ...prev, session: s };
                   })}
                   label={t('exercises.' + ex.id)}
-                  variant="compact"
+                  variant="prominent"
                 />
               )}
             </div>
             <div>
-              <span className="text-meta uppercase text-ink/62 block mb-2">{t('modals.setsLabel')}</span>
+              <span className="text-meta text-ink/62 block mb-2">{t('modals.setsLabel')}</span>
               <div className="flex gap-1.5">
                 {ex.setsCompleted.map((reps, setIdx) => {
                   const target = targetReps(ex, setIdx);
@@ -136,7 +137,7 @@ const EditEntryModal = ({
                       })}
                       aria-label={`Set ${setIdx + 1}: ${reps === null ? 'not done' : reps + ' reps'}`}
                       style={{ width: `calc((100% - ${6 * (MAX_SETS - 1)}px) / ${MAX_SETS})` }}
-                      className={`font-display aspect-[1.35] rounded-[10px] flex items-center justify-center text-[13px] font-semibold tabular-nums active:scale-90 transition-transform ${stateClass}`}
+                      className={`font-display aspect-[1.35] rounded-[10px] flex items-center justify-center text-heading font-semibold tabular-nums active:scale-90 transition-transform ${stateClass}`}
                     >
                       {reps === null ? '–' : reps}
                     </button>
@@ -181,7 +182,7 @@ const EditEntryModal = ({
           setEditingEntry(null);
           handleManualLogSave({ history: newHistory, weights: nextWeights, nextType });
         }}
-        className={`w-full h-12 flex items-center justify-center rounded-lg border text-[14.5px] font-medium ${dateConflict || isFutureDate ? 'border-ink/12 text-ink/30' : 'border-accent text-accent-300 active:scale-95'}`}
+        className={`w-full h-12 flex items-center justify-center rounded-lg border text-card font-medium ${dateConflict || isFutureDate ? 'border-ink/12 text-ink/30' : 'border-accent text-accent-300 active:scale-95'}`}
       >{isNewEntry ? t('modals.addWorkout') : t('modals.saveChanges')}</button>
     </div>
     </Sheet>

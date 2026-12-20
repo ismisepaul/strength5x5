@@ -1,8 +1,8 @@
 import React, { useState, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Barbell, CaretRight, CaretDown, CaretUp, ArrowCounterClockwise } from '@phosphor-icons/react';
+import { Barbell, CaretRight, CaretDown, ArrowCounterClockwise } from '@phosphor-icons/react';
 import { DEFAULT_PROGRAM, MADCOW_ONRAMP_WEEKS, MADCOW_INTERVAL_OPTIONS, MADCOW_PRESS_OPTIONS, MAX_SETS, INITIAL_WEIGHTS } from '../constants';
-import { computeProjectedVolume, wentUpLastTime, madcowPhase, targetReps, seedMadcowTops, seedInclineWeight, projectOnrampMcTop } from '../utils';
+import { computeProjectedVolume, wentUpLastTime, madcowPhase, targetReps, seedMadcowTops, seedInclineWeight, projectOnrampMcTop, formatKg } from '../utils';
 import { getProgram, PROGRAM_IDS, programAllLiftIds, topWeightOf } from '../programs';
 import { mergeMadcowGains } from '../programSwitch';
 import ProgramEditor from '../components/ProgramEditor';
@@ -15,17 +15,17 @@ const WEEK_SWIPE_THRESHOLD = 40;
 
 const Kicker = ({ children }) => (
   <div className="flex items-center gap-3">
-    <span className="font-mono text-tab font-bold uppercase tracking-[0.14em] text-accent-300 shrink-0">{children}</span>
+    <span className="font-mono text-kicker font-bold uppercase tracking-[0.14em] text-accent-300 shrink-0">{children}</span>
     <div className={`flex-1 h-px bg-gradient-to-r from-ink/15 to-transparent`} />
   </div>
 );
 
 const Badge = ({ children }) => (
-  <span className="text-tab uppercase tracking-wide px-2.5 py-1 rounded-lg text-accent-300 bg-accent-900 shrink-0">{children}</span>
+  <span className="text-tab px-2.5 py-1 rounded-lg text-accent-300 bg-accent-900 shrink-0">{children}</span>
 );
 
 const Chip = ({ children }) => (
-  <span className={`text-tab px-2.5 py-1 rounded-lg border border-ink/26 text-ink/60`}>{children}</span>
+  <span className={`text-tab px-2.5 py-1 rounded-lg border border-ink/26 text-ink/62`}>{children}</span>
 );
 
 // A read-only readout, not a control: thin flat bars, height proportional to
@@ -62,7 +62,7 @@ const RampBars = ({ ex, day }) => {
             <span className="font-display text-kicker font-semibold text-accent-300 tabular-nums h-[13px] leading-[13px]">{reps !== 5 ? `×${reps}` : ''}</span>
             <div
               role="img"
-              aria-label={`${w} kg × ${reps}`}
+              aria-label={`${formatKg(w)} × ${reps}`}
               style={{ height: `${height}px` }}
               className={`w-full rounded-t-[4px] rounded-b-[2px] bg-accent/40 ${
                 isTop ? 'border border-accent'
@@ -70,7 +70,7 @@ const RampBars = ({ ex, day }) => {
                     : 'border border-accent/35'
               }`}
             />
-            <span className={`font-display font-semibold text-tab tabular-nums mt-1.5 leading-none ${isTop ? 'text-accent-300' : ('text-ink/50')}`}>{w}</span>
+            <span className={`text-tab tabular-nums mt-1.5 leading-none ${isTop ? 'font-semibold text-accent-300' : 'text-ink/50'}`}>{w}</span>
           </div>
         );
       })}
@@ -118,7 +118,7 @@ const ProgramScreen = ({
         {showReset && (
           <button
             onClick={isMadcow ? onRecalculate : () => onChangeProgram(() => JSON.parse(JSON.stringify(DEFAULT_PROGRAM)))}
-            className={`flex items-center gap-1.5 text-meta uppercase px-3 py-2 rounded-lg border active:scale-95 transition-transform shrink-0 border-ink/26 text-ink/60`}
+            className={`flex items-center gap-1.5 text-meta px-3 py-2 rounded-lg border active:scale-95 transition-transform shrink-0 border-ink/26 text-ink/62`}
           ><ArrowCounterClockwise size={14} /> {t(isMadcow ? 'program.recalculate' : 'program.resetToDefault')}</button>
         )}
       </div>
@@ -130,10 +130,10 @@ const ProgramScreen = ({
       >
         <Barbell weight="fill" size={20} className="text-accent-300 shrink-0" />
         <div className="flex-1 min-w-0">
-          <p className="font-display font-semibold tracking-[-0.025em] text-[16px] truncate">{t(prog.nameKey)}</p>
-          <p className={`text-[12.5px] text-ink/78`}>{t(prog.subKey)}</p>
+          <p className="font-display font-semibold tracking-[-0.025em] text-card truncate">{t(prog.nameKey)}</p>
+          <p className={`text-meta text-ink/78`}>{t(prog.subKey)}</p>
         </div>
-        <span className="flex items-center gap-1 text-body text-accent-300 shrink-0">{t('program.strip.change')} <CaretRight size={14} /></span>
+        <span className="flex items-center gap-1 text-body text-accent-300 shrink-0">{t('program.strip.change')} <CaretRight size={16} /></span>
       </button>
 
       <Kicker>{t(isMadcow ? 'program.kickerThisWeek' : 'program.kickerTheProgram')}</Kicker>
@@ -201,7 +201,7 @@ const ProgramScreen = ({
                   description text is worth letting people select/copy. */}
               <div className="select-none">
                 <div className="flex justify-between items-center mb-2">
-                  <p className="font-semibold text-[16px]">{t('program.madcow.weekLabel', { week: displayWeek })}</p>
+                  <p className="font-display text-card font-semibold tracking-[-0.025em]">{t('program.madcow.weekLabel', { week: displayWeek })}</p>
                   <Badge>{t(`program.madcow.phase${phase === 'onramp' ? 'Onramp' : phase === 'matching' ? 'Matching' : 'Record'}`)}</Badge>
                 </div>
                 {/* A pagination indicator, not a progress bar -- only whichever week is
@@ -240,13 +240,13 @@ const ProgramScreen = ({
               <div className="grid mt-3">
                 <button
                   onClick={() => setPreviewWeek(null)}
-                  className={`col-start-1 row-start-1 text-left text-[13px] text-accent-300 active:scale-95 ${isPreviewing ? '' : 'invisible'}`}
+                  className={`col-start-1 row-start-1 text-left text-meta text-accent-300 active:scale-95 ${isPreviewing ? '' : 'invisible'}`}
                   aria-hidden={!isPreviewing}
                 >
                   {t('program.madcow.backToCurrentWeek')}
                 </button>
                 <p
-                  className={`col-start-1 row-start-1 text-[13px] text-accent-300 ${isPreviewing ? 'invisible' : ''}`}
+                  className={`col-start-1 row-start-1 text-meta text-accent-300 ${isPreviewing ? 'invisible' : ''}`}
                   aria-hidden={isPreviewing}
                 >
                   {t('program.madcow.nextSession', { workout: t(`workout.type${mcNextDay}`), mood: moodBadge(mcNextDay) })}
@@ -259,10 +259,10 @@ const ProgramScreen = ({
             <div className={cardClass}>
               <div className="flex justify-between items-center mb-3 gap-3">
                 <div className="flex items-center gap-2 min-w-0">
-                  <p className="font-semibold text-[16px] truncate">{t(`workout.type${selectedDay}`)}</p>
+                  <p className="font-display text-card font-semibold tracking-[-0.025em] truncate">{t(`workout.type${selectedDay}`)}</p>
                   <Badge>{moodBadge(selectedDay)}</Badge>
                 </div>
-                <span className={`text-[12.5px] shrink-0 ${mutedClass}`}>{t('program.madcow.kgLifted', { value: volume })}</span>
+                <span className={`text-meta shrink-0 ${mutedClass}`}>{t('program.madcow.kgLifted', { value: volume })}</span>
               </div>
               <p className={`text-body leading-relaxed mb-1 ${mutedClass}`}>{t(`program.madcow.day${selectedDay}Note`)}</p>
               <p className={`text-meta leading-relaxed mb-4 ${mutedClass}`}>{t('technique.hint')}</p>
@@ -274,7 +274,7 @@ const ProgramScreen = ({
                     className="w-full text-left"
                   >
                     <div className="flex justify-between items-baseline gap-3">
-                      <span className="text-body font-medium">{t('exercises.' + liftIds[i])}</span>
+                      <span className="font-display text-card font-semibold tracking-[-0.025em]">{t('exercises.' + liftIds[i])}</span>
                       <span className={`text-meta shrink-0 text-ink/62`}>
                         {selectedDay === 'C' ? t('program.madcow.dayCLabel') : t('program.madcow.rampLabel', { sets: ex.sets })}
                       </span>
@@ -292,14 +292,14 @@ const ProgramScreen = ({
                 className={`w-full flex items-center justify-between font-semibold text-card ${howOpen ? 'text-accent-300' : ''}`}
               >
                 {t('program.madcow.howTitle')}
-                {howOpen ? <CaretUp size={14} /> : <CaretDown size={14} />}
+                <CaretDown size={16} className={`transition-transform ${howOpen ? 'rotate-180' : 'text-ink/62'}`} />
               </button>
               {howOpen && (
                 <div className="mt-4 space-y-3">
                   {t('program.madcow.howSteps', { returnObjects: true }).map((step, i) => (
                     <div key={i} className="flex items-start gap-3">
                       <span className="w-[22px] h-[22px] shrink-0 rounded-full border border-accent/50 text-accent-300 text-tab font-semibold flex items-center justify-center tabular-nums">{i + 1}</span>
-                      <p className={`text-[13px] leading-[1.5] text-ink/70`}>{step}</p>
+                      <p className="text-meta leading-[1.5] text-ink/62">{step}</p>
                     </div>
                   ))}
                 </div>
@@ -316,10 +316,10 @@ const ProgramScreen = ({
             <div className={cardClass}>
               <div className="flex justify-between items-center mb-3 gap-3">
                 <div className="flex items-center gap-2 min-w-0">
-                  <p className="font-semibold text-[16px] truncate">{t(`workout.type${selectedWorkout}`)}</p>
+                  <p className="font-display text-card font-semibold tracking-[-0.025em] truncate">{t(`workout.type${selectedWorkout}`)}</p>
                   <Badge>{t('program.standard.badge')}</Badge>
                 </div>
-                <span className={`text-[12.5px] shrink-0 ${mutedClass}`}>{t('program.standard.kgLifted', { value: volume })}</span>
+                <span className={`text-meta shrink-0 ${mutedClass}`}>{t('program.standard.kgLifted', { value: volume })}</span>
               </div>
               <p className={`text-body leading-relaxed mb-1 ${mutedClass}`}>{t('program.standard.note')}</p>
               {selectedWorkout === 'B' && (
@@ -338,7 +338,7 @@ const ProgramScreen = ({
                       className="w-full text-left"
                     >
                       <div className="flex justify-between items-baseline gap-3">
-                        <span className="text-body font-medium">{t('exercises.' + ex.id)}</span>
+                        <span className="font-display text-card font-semibold tracking-[-0.025em]">{t('exercises.' + ex.id)}</span>
                         <span className={`text-meta shrink-0 text-ink/62`}>
                           {t('program.standard.setsRepsShort', { sets: ex.sets, reps: target })}
                           {wentUp ? ` · ${t('program.standard.wentUpLastTime')}` : ''}
@@ -352,7 +352,7 @@ const ProgramScreen = ({
             </div>
 
             <div className={cardClass}>
-              <p className="font-semibold text-[16px] mb-4">{t('program.standard.progressionTitle')}</p>
+              <p className="font-display text-card font-semibold tracking-[-0.025em] mb-4">{t('program.standard.progressionTitle')}</p>
               {[
                 ['allReps', 'allRepsValue'],
                 ['missedReps', 'missedRepsValue'],
@@ -373,8 +373,8 @@ const ProgramScreen = ({
       {isMadcow ? (
         <>
           <div className={cardClass}>
-            <p className="font-semibold text-card mb-1">{t('program.madcow.secondPress')}</p>
-            <p className={`text-[13px] leading-relaxed mb-4 ${mutedClass}`}>{t('program.madcow.secondPressNote')}</p>
+            <p className="font-display text-card font-semibold tracking-[-0.025em] mb-1">{t('program.madcow.secondPress')}</p>
+            <p className={`text-meta leading-relaxed mb-4 ${mutedClass}`}>{t('program.madcow.secondPressNote')}</p>
             <Segmented
               variant="medium"
               value={mcPress}
@@ -384,15 +384,15 @@ const ProgramScreen = ({
           </div>
 
           <div className={cardClass}>
-            <p className="font-semibold text-card mb-1">{t('program.madcow.topSets')}</p>
-            <p className={`text-[13px] leading-relaxed mb-4 ${mutedClass}`}>{t('program.madcow.topSetsNote')}</p>
+            <p className="font-display text-card font-semibold tracking-[-0.025em] mb-1">{t('program.madcow.topSets')}</p>
+            <p className={`text-meta leading-relaxed mb-4 ${mutedClass}`}>{t('program.madcow.topSetsNote')}</p>
             {programAllLiftIds('madcow', programState).map((id, i) => {
               const increment = prog.increments[id] ?? 2.5;
               const fractional = increment !== (getProgram('standard').increments[id] ?? increment) || increment < 2;
               return (
                 <div key={id} className={`flex justify-between items-center gap-3 py-3 ${i > 0 ? ('rule-fade') : ''}`}>
                   <div>
-                    <p className="text-[14px] font-medium">{t('exercises.' + id)}</p>
+                    <p className="font-display text-card font-semibold tracking-[-0.025em]">{t('exercises.' + id)}</p>
                     <p className={`text-meta ${mutedClass}`}>{t(fractional ? 'program.madcow.incrementFractional' : 'program.madcow.incrementFull', { value: increment })}</p>
                   </div>
                   <WeightInput
@@ -401,7 +401,7 @@ const ProgramScreen = ({
                     min={INITIAL_WEIGHTS[id] ?? 20}
                     onChange={(next) => onUpdateMcTop(id, next)}
                     label={t('exercises.' + id)}
-                    variant="compact"
+                    variant="prominent"
                     topSet
                   />
                 </div>
@@ -410,8 +410,8 @@ const ProgramScreen = ({
           </div>
 
           <div className={cardClass}>
-            <p className="font-semibold text-card mb-1">{t('program.madcow.setInterval')}</p>
-            <p className={`text-[13px] leading-relaxed mb-4 ${mutedClass}`}>{t('program.madcow.setIntervalNote')}</p>
+            <p className="font-display text-card font-semibold tracking-[-0.025em] mb-1">{t('program.madcow.setInterval')}</p>
+            <p className={`text-meta leading-relaxed mb-4 ${mutedClass}`}>{t('program.madcow.setIntervalNote')}</p>
             <Segmented
               variant="medium"
               value={mcInterval}
@@ -428,13 +428,13 @@ const ProgramScreen = ({
             className={`w-full flex items-center justify-between font-semibold text-card ${customiseOpen ? 'text-accent-300' : ''}`}
           >
             {t('program.standard.customise')}
-            {customiseOpen ? <CaretUp size={14} /> : <CaretDown size={14} />}
+            <CaretDown size={16} className={`transition-transform ${customiseOpen ? 'rotate-180' : 'text-ink/62'}`} />
           </button>
-          <p className={`text-[13px] leading-relaxed mt-2 ${mutedClass}`}>{t('program.standard.customiseNote')}</p>
+          <p className={`text-meta leading-relaxed mt-2 ${mutedClass}`}>{t('program.standard.customiseNote')}</p>
           {customiseOpen && (
             <div className="mt-4">
               {isWorkoutActive && (
-                <p className={`text-[12.5px] leading-relaxed mb-3 ${mutedClass}`}>{t('program.standard.note')}</p>
+                <p className={`text-meta leading-relaxed mb-3 ${mutedClass}`}>{t('program.standard.note')}</p>
               )}
               <ProgramEditor program={program} onChange={onChangeProgram} />
             </div>
@@ -445,7 +445,7 @@ const ProgramScreen = ({
       {programSheet?.step === 'pick' && (
         <div role="dialog" aria-modal="true" aria-label={t('program.picker.title')} onClick={() => setProgramSheet(null)} className="fixed inset-0 z-[400] flex items-end justify-center backdrop-blur-sm bg-[rgba(15,16,25,.75)]">
           <div onClick={e => e.stopPropagation()} className={`w-full max-w-md rounded-t-sheet pt-[22px] px-5 pb-6 bg-surface`}>
-            <h3 className="font-display font-semibold tracking-[-0.025em] text-lg mb-1">{t('program.picker.title')}</h3>
+            <h3 className="font-display font-semibold tracking-[-0.025em] text-heading mb-1">{t('program.picker.title')}</h3>
             <p className={`text-body mb-5 ${mutedClass}`}>{t('program.picker.subtitle')}</p>
             <div className="space-y-3 mb-4">
               {PROGRAM_IDS.map(id => {
@@ -460,10 +460,10 @@ const ProgramScreen = ({
                       <span className={`w-[18px] h-[18px] rounded-full border-2 flex items-center justify-center shrink-0 ${active ? 'border-accent' : ('border-ink/30')}`}>
                         {active && <span className="w-2 h-2 rounded-full bg-accent" />}
                       </span>
-                      <p className="font-semibold text-[15.5px] flex-1">{t(getProgram(id).nameKey)}</p>
-                      {active && <span className="text-tab uppercase tracking-wide text-accent-300 shrink-0">{t('program.picker.active')}</span>}
+                      <p className="font-display text-card font-semibold tracking-[-0.025em] flex-1">{t(getProgram(id).nameKey)}</p>
+                      {active && <span className="text-tab text-accent-300 shrink-0">{t('program.picker.active')}</span>}
                     </div>
-                    <p className={`text-[13px] leading-relaxed mb-3 ${mutedClass}`}>{t(`program.picker.${id}Body`)}</p>
+                    <p className={`text-meta leading-relaxed mb-3 ${mutedClass}`}>{t(`program.picker.${id}Body`)}</p>
                     <div className="flex flex-wrap gap-2">
                       <Chip>{t('program.picker.chipFrequency')}</Chip>
                       <Chip>{t(`program.picker.chip${id === 'standard' ? 'Standard' : 'Madcow'}Days`)}</Chip>
@@ -473,7 +473,7 @@ const ProgramScreen = ({
                 );
               })}
             </div>
-            <button onClick={() => setProgramSheet(null)} className={`w-full h-[46px] flex items-center justify-center rounded-lg border text-[14px] font-medium active:scale-95 border-ink/26 text-ink`}>{t('program.picker.cancel')}</button>
+            <button onClick={() => setProgramSheet(null)} className={`w-full h-[46px] flex items-center justify-center rounded-lg border text-body font-medium active:scale-95 border-ink/26 text-ink`}>{t('program.picker.cancel')}</button>
           </div>
         </div>
       )}
@@ -496,13 +496,13 @@ const ProgramScreen = ({
         return (
           <div role="dialog" aria-modal="true" aria-label={t(titleKey)} className="fixed inset-0 z-[450] flex items-center justify-center p-6 text-center backdrop-blur-sm bg-[rgba(15,16,25,.75)]">
             <div className={`w-full max-w-sm rounded-modal p-6 border bg-surface border-ink/14`}>
-              <h3 className="font-display font-semibold tracking-[-0.025em] text-lg mb-3">{t(titleKey)}</h3>
-              <p className={`text-card leading-relaxed mb-6 text-ink/60`}>{t(bodyKey, { week: mcWeek })}</p>
+              <h3 className="font-display font-semibold tracking-[-0.025em] text-heading mb-3">{t(titleKey)}</h3>
+              <p className={`text-card leading-relaxed mb-6 text-ink/62`}>{t(bodyKey, { week: mcWeek })}</p>
               <div className="space-y-2 mb-4 text-left">
                 {rowIds.map(id => (
                   <div key={id} className={`flex justify-between items-center px-4 py-3 rounded-lg bg-surface-deep`}>
                     <span className={`text-meta ${mutedClass}`}>{t('exercises.' + id)}</span>
-                    <span className="font-display font-semibold text-[14px] tabular-nums">
+                    <span className="font-display font-semibold text-body tabular-nums">
                       {toMadcow
                         ? (resuming
                           ? t('program.confirm.topSetOnlyRow', { weight: previewTop[id] })
@@ -513,9 +513,9 @@ const ProgramScreen = ({
                 ))}
               </div>
               {isWorkoutActive && (
-                <p className={`text-[13px] mb-6 ${mutedClass}`}>{t('program.confirm.endsWorkout')}</p>
+                <p className={`text-meta mb-6 ${mutedClass}`}>{t('program.confirm.endsWorkout')}</p>
               )}
-              <button onClick={() => onSwitchProgram(target)} className="w-full h-12 flex items-center justify-center rounded-lg border border-accent text-accent-300 font-medium text-[14.5px] active:scale-95 mb-3">{t('program.confirm.switch')}</button>
+              <button onClick={() => onSwitchProgram(target)} className="w-full h-12 flex items-center justify-center rounded-lg border border-accent text-accent-300 font-medium text-card active:scale-95 mb-3">{t('program.confirm.switch')}</button>
               <button onClick={() => setProgramSheet(null)} className={`text-card active:scale-90 ${mutedClass}`}>{t('program.confirm.cancel')}</button>
             </div>
           </div>

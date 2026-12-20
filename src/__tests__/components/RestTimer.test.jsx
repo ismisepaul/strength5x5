@@ -6,7 +6,7 @@ import RestTimer from '../../components/RestTimer';
 // Both the digits and the wall label can coincide with other on-screen text (e.g. the
 // marker label, or the digits themselves reading "5:00"), so tests grab them by their
 // stable classes rather than by text content.
-const digitsEl = (container) => container.querySelector('.text-\\[44px\\], .text-\\[52px\\]');
+const digitsEl = (container) => container.querySelector('.text-timer, .text-timer-lg');
 const wallEl = (container) => container.querySelector('.text-ink\\/38');
 // The wash overlay is the only aria-hidden element with pointer-events-none -- the
 // marker caret and the reference ticks are aria-hidden too, but none carry that class.
@@ -194,7 +194,7 @@ describe('RestTimer', () => {
     const { container } = render(<RestTimer {...defaultProps} isExpired={true} elapsed={220} total={90} />);
     expect(container.querySelector('.animate-\\[warnBreathe_1s_ease-in-out_infinite\\]')).toBeInTheDocument();
     expect(wash(container)).toHaveStyle({ opacity: '1' });
-    expect(digitsEl(container)).toHaveClass('text-[52px]');
+    expect(digitsEl(container)).toHaveClass('text-timer-lg');
   });
 
   it('fades the ceiling wash out once it has held for 30s, without touching digit size or the bar', () => {
@@ -204,7 +204,7 @@ describe('RestTimer', () => {
     // so the fade doesn't cause a second reflow on top of the one that got it here.
     const { container } = render(<RestTimer {...defaultProps} isExpired={true} elapsed={250} total={90} />);
     expect(wash(container)).toHaveStyle({ opacity: '0', transition: 'opacity 2600ms ease' });
-    expect(digitsEl(container)).toHaveClass('text-[52px]');
+    expect(digitsEl(container)).toHaveClass('text-timer-lg');
     expect(screen.getByText('Lift')).toBeInTheDocument();
   });
 

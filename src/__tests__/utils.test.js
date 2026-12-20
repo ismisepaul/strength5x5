@@ -1,5 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import {
+  formatKg,
   calculatePlates,
   calculate1RM,
   calculateBest1RM,
@@ -24,6 +25,13 @@ import {
   countSessionsSince,
 } from '../utils';
 import { SCHEMA_VERSION, DEFAULT_PROGRAM, EXPECTED_WEIGHT_KEYS, CUSTOM_REST_MIN, CUSTOM_REST_MAX } from '../constants';
+
+describe('formatKg', () => {
+  it('joins the number and unit with a no-break space, so they never wrap apart', () => {
+    expect(formatKg(60)).toBe('60\u00a0kg');
+    expect(formatKg('+2.5')).toBe('+2.5\u00a0kg');
+  });
+});
 
 describe('calculatePlates', () => {
   it('returns correct plates for 60kg (one 20 per side)', () => {

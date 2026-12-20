@@ -9,7 +9,7 @@ const HelpSheet = ({ preset, onOpenProgram, onClose }) => {
   const { t } = useTranslation();
   return (
     <Sheet ariaLabel={t('help.title')} z={Z_TOP} onClose={onClose}>
-      <h3 className="font-display font-semibold tracking-[-0.025em] text-lg mb-5">{t('help.title')}</h3>
+      <h3 className="font-display font-semibold tracking-[-0.025em] text-heading mb-5">{t('help.title')}</h3>
       <div className="max-h-[60vh] overflow-y-auto overscroll-contain space-y-5 mb-6 text-left">
         {[
           // What 5x5 is, then how this app runs it. The training ideas lead because the
@@ -35,14 +35,14 @@ const HelpSheet = ({ preset, onOpenProgram, onClose }) => {
         onClick={onOpenProgram}
         className="w-full flex items-center justify-between p-4 rounded-[10px] border mb-3 active:scale-[0.99] transition-transform bg-surface-deep border-ink/14"
       >
-        <span className="flex items-center gap-2 text-[14.5px] font-medium">
+        <span className="flex items-center gap-2 text-card font-medium">
           <Barbell weight="fill" size={17} className="text-accent" /> {t('help.programLink')}
         </span>
         <span className="flex items-center gap-1 text-body text-accent-300 shrink-0">
           {t(getProgram(preset).nameKey)} <CaretRight size={14} />
         </span>
       </button>
-      <button autoFocus onClick={onClose} className="w-full h-[46px] flex items-center justify-center rounded-lg border text-[14px] font-medium active:scale-95 border-ink/26 text-ink">{t('help.gotIt')}</button>
+      <button autoFocus onClick={onClose} className="w-full h-[46px] flex items-center justify-center rounded-lg border text-body font-medium active:scale-95 border-ink/26 text-ink">{t('help.gotIt')}</button>
     </Sheet>
   );
 };

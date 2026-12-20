@@ -1,3 +1,4 @@
+import { weightText } from '../helpers/weight';
 import { describe, it, expect, beforeEach, vi } from 'vitest';
 import { render, screen, waitFor, fireEvent, within, act } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
@@ -341,7 +342,7 @@ describe('Stats charts', () => {
 
     expect(screen.getByText(/^Since /)).toBeInTheDocument();
     expect(screen.getByText('Best set')).toBeInTheDocument();
-    expect(screen.getByText('55kg × 5')).toBeInTheDocument();
+    expect(screen.getByText('55 kg × 5')).toBeInTheDocument();
     expect(screen.getByText('Volume')).toBeInTheDocument();
     expect(screen.getByText('Misses')).toBeInTheDocument();
     expect(screen.getByText('0')).toBeInTheDocument();
@@ -427,9 +428,9 @@ describe('Log entry editing', () => {
     const card = screen.getAllByText(/Workout [AB]/)[0].closest('button');
     await user.click(card);
 
-    expect(screen.getByText('55kg')).toBeInTheDocument();
-    expect(screen.getByText('30kg')).toBeInTheDocument();
-    expect(screen.getByText('65kg')).toBeInTheDocument();
+    expect(screen.getByText(weightText('55 kg'))).toBeInTheDocument();
+    expect(screen.getByText(weightText('30 kg'))).toBeInTheDocument();
+    expect(screen.getByText(weightText('65 kg'))).toBeInTheDocument();
   });
 
   it('changing weight and saving persists the change', async () => {

@@ -1,7 +1,7 @@
 import React from 'react';
 import { useTranslation } from 'react-i18next';
 import { SkipForward, Hourglass, HourglassLow, Barbell } from '@phosphor-icons/react';
-import { formatClock, restElapsedFromTimer, rawRestElapsedFromTimer } from '../utils';
+import { formatClock, restElapsedFromTimer, rawRestElapsedFromTimer, formatKg } from '../utils';
 import { useElapsedSince } from '../hooks/useElapsedSince';
 import WorkoutProgress from './WorkoutProgress';
 import { workoutProgress, pickForSession, FINISH_ALL_HIT, FINISH_DONE } from '../utils/workoutProgress';
@@ -154,14 +154,14 @@ const RestTimer = React.memo(({ seconds, total, onSkip, isExerciseComplete, isEx
               {StateIcon && <span data-state-icon><StateIcon size={13} weight="fill" aria-hidden="true" /></span>}
               {kicker}
             </p>
-            <p className={`font-mono font-bold tabular-nums leading-none ${emphasis ? 'text-[52px]' : 'text-[44px]'} ${!resting ? 'text-ink/40' : accentState ? 'text-accent-300' : ''}`}>{formatClock(digits * 1000)}</p>
+            <p className={`font-mono font-bold tabular-nums leading-none ${emphasis ? 'text-timer-lg' : 'text-timer'} ${!resting ? 'text-ink/40' : accentState ? 'text-accent-300' : ''}`}>{formatClock(digits * 1000)}</p>
           </div>
           {over > 0 && (
             // The main digits already read total rest elapsed -- this is the delta past
             // the marker specifically. Parenthesized rather than "over": the lifter may
             // simply still be lifting, not running late, and "over" reads as a verdict
             // the app has no way to make.
-            <span className="pb-[5px] font-mono text-[12px] font-bold tabular-nums tracking-[0.02em] text-accent-300 whitespace-nowrap">
+            <span className="pb-[5px] font-mono text-meta font-bold tabular-nums tracking-[0.02em] text-accent-300 whitespace-nowrap">
               (+{formatClock(over * 1000)})
             </span>
           )}
@@ -178,7 +178,7 @@ const RestTimer = React.memo(({ seconds, total, onSkip, isExerciseComplete, isEx
         </div>
         <div className="text-right min-w-0 flex flex-col justify-between items-end">
           <p className="font-mono text-kicker font-bold uppercase tracking-[0.14em] text-accent-300 mb-0.5 truncate">{cheer ?? t('timer.workout')}</p>
-          <p className={`font-mono text-[16px] tabular-nums leading-none pb-[5px] text-ink/60`}>{formatClock(sessionElapsed * 1000)}</p>
+          <p className={`font-mono text-card tabular-nums leading-none pb-[5px] text-ink/62`}>{formatClock(sessionElapsed * 1000)}</p>
         </div>
       </div>
 
@@ -199,7 +199,7 @@ const RestTimer = React.memo(({ seconds, total, onSkip, isExerciseComplete, isEx
                 className="absolute top-0 flex flex-col items-center gap-px text-accent-300"
                 style={{ left: pct(marker, denom), transform: markerPct > 88 ? 'translateX(-100%)' : 'translateX(-50%)' }}
               >
-                <span className="font-mono text-[10px] font-bold tabular-nums leading-none whitespace-nowrap">{formatClock(marker * 1000)}</span>
+                <span className="font-mono text-kicker font-bold tabular-nums leading-none whitespace-nowrap">{formatClock(marker * 1000)}</span>
                 <div className="w-0 h-0 border-x-[4px] border-x-transparent border-t-[5px] border-t-accent-300" />
               </div>
             </>
@@ -241,7 +241,7 @@ const RestTimer = React.memo(({ seconds, total, onSkip, isExerciseComplete, isEx
         </div>
         <div className="relative h-3 mt-1.5" aria-hidden="true">
           <span
-            className="absolute right-0 font-mono text-[9px] font-bold tracking-wide text-ink/38"
+            className="absolute right-0 font-mono text-kicker font-bold tracking-wide text-ink/38"
             style={{ opacity: showMarker && denom > marker + 2 ? 1 : 0, transition: 'opacity 400ms ease' }}
           >{formatClock(denom * 1000)}</span>
           {showMarker && (
@@ -250,11 +250,11 @@ const RestTimer = React.memo(({ seconds, total, onSkip, isExerciseComplete, isEx
                   left as an unmarked break in the line -- same visibility rule as their
                   tick too, so a label never appears over a hidden line. */}
               <span
-                className="absolute font-mono text-[9px] font-bold tracking-wide text-ink/38"
+                className="absolute font-mono text-kicker font-bold tracking-wide text-ink/38"
                 style={{ left: pct(90, denom), transform: 'translateX(-50%)', opacity: denom > 95 && Math.abs(marker - 90) > 2 ? 1 : 0, transition: 'opacity 400ms ease' }}
               >{formatClock(90 * 1000)}</span>
               <span
-                className="absolute font-mono text-[9px] font-bold tracking-wide text-ink/38"
+                className="absolute font-mono text-kicker font-bold tracking-wide text-ink/38"
                 style={{ left: pct(180, denom), transform: 'translateX(-50%)', opacity: denom > 185 && Math.abs(marker - 180) > 2 ? 1 : 0, transition: 'opacity 400ms ease' }}
               >{formatClock(180 * 1000)}</span>
             </>
@@ -265,8 +265,8 @@ const RestTimer = React.memo(({ seconds, total, onSkip, isExerciseComplete, isEx
         <div className="mt-1">
           <WorkoutProgress exercises={exercises} />
           <div className="flex justify-between mt-1.5 font-mono text-tab tabular-nums">
-            <span><span className="text-ink/85 font-bold">{progress.moved.toLocaleString()} kg</span> <span className="text-ink/50">{t('workout.lifted')}</span></span>
-            <span><span className="text-ink/50">{t('workout.target')}</span> <span className="text-ink/85 font-bold">{progress.planned.toLocaleString()} kg</span></span>
+            <span><span className="text-ink/85 font-bold">{formatKg(progress.moved.toLocaleString())}</span> <span className="text-ink/50">{t('workout.lifted')}</span></span>
+            <span><span className="text-ink/50">{t('workout.target')}</span> <span className="text-ink/85 font-bold">{formatKg(progress.planned.toLocaleString())}</span></span>
           </div>
         </div>
       )}

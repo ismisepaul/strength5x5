@@ -96,7 +96,7 @@ describe('ExerciseCard', () => {
   it('always shows the loaded bar: one side, plates numbered, labelled per side', () => {
     render(<ExerciseCard {...defaultProps} />);
     expect(screen.getByRole('img', { name: 'Bar loaded with 20 kg per side' })).toBeInTheDocument();
-    expect(screen.getByText('Per side')).toBeInTheDocument();
+    expect(screen.getByText('Per side · 20 kg bar')).toBeInTheDocument();
   });
 
   it('labels an unloaded bar as the empty bar', () => {

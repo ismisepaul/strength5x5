@@ -5,6 +5,7 @@ import { ArrowLeft } from '@phosphor-icons/react';
 import { EXPECTED_WEIGHT_KEYS } from '../constants';
 import { buildExerciseTimeline, buildBig3Timeline, filterByRange, getExerciseRangeStats, getBig3Volume } from '../utils/chartData';
 import { useTheme } from '../hooks/useTheme';
+import { formatKg } from '../utils';
 
 // range is owned by StatsScreen and shared with the lift-row sparklines -- this
 // component only reads it, so the same range stays selected across the
@@ -64,20 +65,20 @@ const StatsChart = ({ exerciseId, history, onBack, weights, best1RMs, range }) =
         <button
           onClick={onBack}
           aria-label="Back to stats"
-          className="w-10 h-10 rounded-lg border flex items-center justify-center active:scale-95 border-ink/26 text-ink/60"
+          className="w-10 h-10 rounded-lg border flex items-center justify-center active:scale-95 border-ink/26 text-ink/62"
         >
           <ArrowLeft size={20} />
         </button>
         <div className="flex-1">
-          <h2 className="font-display font-semibold tracking-[-0.025em] text-lg">{title}</h2>
-          <p className="font-display font-semibold text-card tabular-nums">
-            {showWeight && <span className="text-accent-300">{currentWeight}kg</span>}
+          <h2 className="font-display font-semibold tracking-[-0.025em] text-heading">{title}</h2>
+          <p className="font-display font-semibold text-row tabular-nums">
+            {showWeight && <span>{formatKg(currentWeight)}</span>}
             {showWeight && showE1rm && <span className={mutedClass}> / </span>}
-            {showE1rm && <span className="text-accent-300">{t('stats.est1rmValue', { value: currentE1rm })}</span>}
+            {showE1rm && <span>{t('stats.est1rmValue', { value: currentE1rm })}</span>}
           </p>
           {sinceDelta !== null && (
             <p className={`text-meta mt-0.5 ${mutedClass}`}>
-              {t('stats.since', { date: new Date(filteredData[0].date).toLocaleDateString(undefined, { month: 'short', day: 'numeric' }) })} · {sinceDelta > 0 ? '+' : ''}{sinceDelta}kg
+              {t('stats.since', { date: new Date(filteredData[0].date).toLocaleDateString(undefined, { month: 'short', day: 'numeric' }) })} · {formatKg(`${sinceDelta > 0 ? '+' : ''}${sinceDelta}`)}
             </p>
           )}
         </div>
@@ -112,7 +113,7 @@ const StatsChart = ({ exerciseId, history, onBack, weights, best1RMs, range }) =
                   tickLine={false}
                   axisLine={false}
                   domain={['auto', 'auto']}
-                  unit="kg"
+                  unit={"\u00a0kg"}
                 />
                 <Tooltip
                   contentStyle={{
@@ -122,7 +123,7 @@ const StatsChart = ({ exerciseId, history, onBack, weights, best1RMs, range }) =
                     fontSize: 13.5,
                   }}
                   labelFormatter={(val) => new Date(val).toLocaleDateString()}
-                  formatter={(val, name) => [`${val}kg`, name === 'weight' ? t('stats.weight') : t('stats.est1rm')]}
+                  formatter={(val, name) => [formatKg(val), name === 'weight' ? t('stats.weight') : t('stats.est1rm')]}
                 />
                 {showWeight && (
                   <Line
@@ -161,7 +162,7 @@ const StatsChart = ({ exerciseId, history, onBack, weights, best1RMs, range }) =
           <button
             onClick={toggleWeight}
             aria-pressed={showWeight}
-            className={`flex-1 py-3 rounded-lg text-meta uppercase transition-all flex items-center justify-center gap-2 border ${showWeight ? 'border-accent text-accent-300' : 'border-ink/26 text-ink/62'}`}
+            className={`flex-1 py-3 rounded-lg text-meta transition-all flex items-center justify-center gap-2 border ${showWeight ? 'border-accent text-accent-300' : 'border-ink/26 text-ink/62'}`}
           >
             <span className="w-2 h-2 rounded-full" style={{ backgroundColor: weightColor }} />
             {t('stats.weight')}
@@ -169,7 +170,7 @@ const StatsChart = ({ exerciseId, history, onBack, weights, best1RMs, range }) =
           <button
             onClick={toggleE1rm}
             aria-pressed={showE1rm}
-            className={`flex-1 py-3 rounded-lg text-meta uppercase transition-all flex items-center justify-center gap-2 border ${showE1rm ? 'border-accent text-accent-300' : 'border-ink/26 text-ink/62'}`}
+            className={`flex-1 py-3 rounded-lg text-meta transition-all flex items-center justify-center gap-2 border ${showE1rm ? 'border-accent text-accent-300' : 'border-ink/26 text-ink/62'}`}
           >
             <span className="w-2 h-2 rounded-full" style={{ backgroundColor: e1rmColor }} />
             {t('stats.est1rm')}
@@ -179,28 +180,28 @@ const StatsChart = ({ exerciseId, history, onBack, weights, best1RMs, range }) =
         {rangeStats && (
           <div className="grid grid-cols-3 gap-2 mt-4 pt-4 rule-fade-top text-center">
             <div>
-              <p className={`text-tab uppercase tracking-wide ${mutedClass}`}>{t('stats.bestSet')}</p>
-              <p className="font-display font-semibold text-body tabular-nums mt-0.5">{rangeStats.bestSet ? `${rangeStats.bestSet.weight}kg × ${rangeStats.bestSet.reps}` : '—'}</p>
+              <p className={`text-meta ${mutedClass}`}>{t('stats.bestSet')}</p>
+              <p className="font-display font-semibold text-row tabular-nums mt-0.5">{rangeStats.bestSet ? `${formatKg(rangeStats.bestSet.weight)} × ${rangeStats.bestSet.reps}` : '–'}</p>
             </div>
             <div>
-              <p className={`text-tab uppercase tracking-wide ${mutedClass}`}>{t('stats.volume')}</p>
-              <p className="font-display font-semibold text-body tabular-nums mt-0.5">{Math.round(rangeStats.volume).toLocaleString()}kg</p>
+              <p className={`text-meta ${mutedClass}`}>{t('stats.volume')}</p>
+              <p className="font-mono font-bold text-row tabular-nums mt-0.5">{formatKg(Math.round(rangeStats.volume).toLocaleString())}</p>
             </div>
             <div>
-              <p className={`text-tab uppercase tracking-wide ${mutedClass}`}>{t('stats.misses')}</p>
-              <p className="font-display font-semibold text-body tabular-nums mt-0.5">{rangeStats.misses}</p>
+              <p className={`text-meta ${mutedClass}`}>{t('stats.misses')}</p>
+              <p className="font-display font-semibold text-row tabular-nums mt-0.5">{rangeStats.misses}</p>
             </div>
           </div>
         )}
         {big3Volume !== null && (
           <div className="grid grid-cols-2 gap-2 mt-4 pt-4 rule-fade-top text-center">
             <div>
-              <p className={`text-tab uppercase tracking-wide ${mutedClass}`}>{t('stats.workoutsInRange')}</p>
-              <p className="font-display font-semibold text-body tabular-nums mt-0.5">{filteredData.length}</p>
+              <p className={`text-meta ${mutedClass}`}>{t('stats.workoutsInRange')}</p>
+              <p className="font-display font-semibold text-row tabular-nums mt-0.5">{filteredData.length}</p>
             </div>
             <div>
-              <p className={`text-tab uppercase tracking-wide ${mutedClass}`}>{t('stats.volume')}</p>
-              <p className="font-display font-semibold text-body tabular-nums mt-0.5">{Math.round(big3Volume).toLocaleString()}kg</p>
+              <p className={`text-meta ${mutedClass}`}>{t('stats.volume')}</p>
+              <p className="font-mono font-bold text-row tabular-nums mt-0.5">{formatKg(Math.round(big3Volume).toLocaleString())}</p>
             </div>
           </div>
         )}
