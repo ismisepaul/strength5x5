@@ -239,6 +239,31 @@ describe('TrainScreen live workout, one lift at a time', () => {
       }
     });
 
+    it('keeps the lift you are correcting open when a set is cleared, not the one before it', () => {
+      // Tapping through quickly: squat and bench both finish inside one rest, so squat is
+      // still in its hold when bench's last set is tapped down past 0 to unlogged.
+      const now = Date.now();
+      const both = (benchLast, benchStamp) => workout([
+        lift('squat', 60, [5, 5, 5, 5, 5], [now - 9, now - 8, now - 7, now - 6, now - 5]),
+        lift('bench', 45, [5, 5, 5, 5, benchLast], [now - 4, now - 3, now - 2, now - 1, benchStamp]),
+        lift('row', 50, [null, null, null, null, null]),
+      ]);
+      const { rerender } = render(<TrainScreen {...activeProps({ currentWorkout: both(5, now) })} />);
+      expect(openHeading()).toEqual(['Bench Press']);
+
+      rerender(<TrainScreen {...activeProps({ currentWorkout: both(0, now) })} />);
+      expect(openHeading()).toEqual(['Bench Press']);
+
+      rerender(<TrainScreen {...activeProps({ currentWorkout: both(null, null) })} />);
+      expect(openHeading()).toEqual(['Bench Press']);
+      expect(screen.getByText('Now · set 5 of 5')).toBeInTheDocument();
+
+      // Logging it again finishes bench afresh: it holds for its own rest, as any lift does.
+      rerender(<TrainScreen {...activeProps({ currentWorkout: both(5, Date.now()) })} />);
+      expect(openHeading()).toEqual(['Bench Press']);
+      expect(screen.getByRole('button', { name: /^Barbell Row.*Up next · tap to start/ })).toBeInTheDocument();
+    });
+
     it('goes straight to the next lift when the last set went in longer ago than the rest', () => {
       render(<TrainScreen {...activeProps({ currentWorkout: justFinished(Date.now() - 120_000) })} />);
       expect(openHeading()).toEqual(['Bench Press']);

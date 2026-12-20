@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { CaretDown, CaretRight, Play, Info, Barbell, Moon, CheckCircle } from '@phosphor-icons/react';
 import { INITIAL_WEIGHTS } from '../constants';
@@ -73,12 +73,21 @@ const ActiveWorkout = ({
 
   // A lift you opened by hand hands back to the opening order the moment you finish it,
   // which then holds it for its rest like any other.
+  //
+  // The reverse: clearing a set on the open lift (correcting it, by tapping down past 0
+  // or "Clear set") makes that lift unfinished, and the opening order would then hand
+  // the screen to whichever lift is still inside its rest hold -- the card you were
+  // correcting would jump away mid-edit. So the open lift turning unfinished pins it
+  // open. Layout effect so the jump is never painted.
   const prevLoggedRef = useRef({});
-  useEffect(() => {
+  const lastOpenRef = useRef(null);
+  useLayoutEffect(() => {
     const next = {};
     exercises.forEach(ex => {
       next[ex.id] = isLogged(ex);
-      if (next[ex.id] && prevLoggedRef.current[ex.id] === false && focusId === ex.id) setFocusId(null);
+      const was = prevLoggedRef.current[ex.id];
+      if (next[ex.id] && was === false && focusId === ex.id) setFocusId(null);
+      if (!next[ex.id] && was === true && lastOpenRef.current === ex.id && focusId !== ex.id) setFocusId(ex.id);
     });
     prevLoggedRef.current = next;
   }, [exercises, focusId]);
@@ -87,6 +96,7 @@ const ActiveWorkout = ({
     : exercises.some(ex => ex.id === focusId) ? focusId : null;
   const openId = validFocus
     ?? (holding ? recent.id : warmOpen ? 'warmup' : firstPending ? firstPending.id : exercises.at(-1)?.id);
+  useLayoutEffect(() => { lastOpenRef.current = openId; });
   const onWarmup = openId === 'warmup';
   const upNextId = (holding || onWarmup) && firstPending ? firstPending.id : null;
 
