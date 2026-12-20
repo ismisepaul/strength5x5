@@ -4,7 +4,7 @@ import { SkipForward, Hourglass, HourglassLow, Barbell } from '@phosphor-icons/r
 import { formatClock, restElapsedFromTimer, rawRestElapsedFromTimer } from '../utils';
 import { useElapsedSince } from '../hooks/useElapsedSince';
 import WorkoutProgress from './WorkoutProgress';
-import { workoutProgress } from '../utils/workoutProgress';
+import { workoutProgress, pickForSession, FINISH_ALL_HIT, FINISH_DONE } from '../utils/workoutProgress';
 import { REST_WARNING_SECONDS, CUSTOM_REST_MAX, REST_CEILING_SETTLE_SECONDS, REST_PRESETS } from '../constants';
 
 const pct = (n, denom) => (denom > 0 ? `${Math.min(100, Math.max(0, (n / denom) * 100))}%` : '0%');
@@ -108,12 +108,14 @@ const RestTimer = React.memo(({ seconds, total, onSkip, isExerciseComplete, isEx
   const thickBar = emphasis || isExpired;
 
   // Left is this rest; right is the whole session: its clock, always, under a word for
-  // the moment (a lift just done, halfway, last lift, last set, well done). The strip
+  // the moment (a lift just done, halfway, last lift, last set, and at the end
+  // praise like "Smashed it" when every set hit its target, else credit for the work
+  // like "Good grind" -- one picked per workout, see FINISH_ALL_HIT). The strip
   // along the band's bottom carries the sets, with the weight lifted so far beneath its
   // start and the day's target beneath its finish flag.
   const progress = exercises?.length ? workoutProgress(exercises) : null;
   const cheer = !progress ? null
-    : progress.stage === 'done' ? t('workout.cheerDone')
+    : progress.stage === 'done' ? t(pickForSession(progress.allHit ? FINISH_ALL_HIT : FINISH_DONE, startedAt), { count: progress.total })
       : progress.stage === 'lastSet' ? t('workout.lastSet')
         : progress.stage === 'start' ? t('workout.cheerStart')
           : progress.stage === 'lastLift' ? t('workout.cheerLastLift')
@@ -142,7 +144,10 @@ const RestTimer = React.memo(({ seconds, total, onSkip, isExerciseComplete, isEx
           <div className="absolute inset-x-0 bottom-0 h-px bg-accent" />
         </div>
       )}
-      <div className="relative flex items-end justify-between">
+      {/* Two columns the same height: both kickers share the top line, and both clocks
+          share the bottom one (the session clock's pb matches the big digits' baseline,
+          the same trick the overtime bracket uses). */}
+      <div className="relative flex items-stretch justify-between">
         <div className="flex items-end gap-2">
           <div>
             <p className={`flex items-center gap-1.5 font-mono text-kicker font-bold uppercase tracking-[0.14em] mb-0.5 ${accentState ? 'text-accent-300' : mutedClass}`}>
@@ -171,9 +176,9 @@ const RestTimer = React.memo(({ seconds, total, onSkip, isExerciseComplete, isEx
             ><SkipForward size={14} weight="fill" /></button>
           )}
         </div>
-        <div className="text-right min-w-0">
+        <div className="text-right min-w-0 flex flex-col justify-between items-end">
           <p className="font-mono text-kicker font-bold uppercase tracking-[0.14em] text-accent-300 mb-0.5 truncate">{cheer ?? t('timer.workout')}</p>
-          <p className={`font-mono text-[16px] tabular-nums leading-none text-ink/60`}>{formatClock(sessionElapsed * 1000)}</p>
+          <p className={`font-mono text-[16px] tabular-nums leading-none pb-[5px] text-ink/60`}>{formatClock(sessionElapsed * 1000)}</p>
         </div>
       </div>
 
@@ -257,7 +262,7 @@ const RestTimer = React.memo(({ seconds, total, onSkip, isExerciseComplete, isEx
         </div>
       </div>
       {progress && (
-        <div className="mt-2">
+        <div className="mt-1">
           <WorkoutProgress exercises={exercises} />
           <div className="flex justify-between mt-1.5 font-mono text-tab tabular-nums">
             <span><span className="text-ink/85 font-bold">{progress.moved.toLocaleString()} kg</span> <span className="text-ink/50">{t('workout.lifted')}</span></span>

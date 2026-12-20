@@ -96,9 +96,16 @@
     "cheerLiftDone": "{{exercise}} done",
     "cheerHalfway": "Halfway there",
     "cheerLastLift": "Last lift",
-    "cheerDone": "Well done",
     "lifted": "lifted",
-    "target": "target"
+    "target": "target",
+    "cheerAllHit1": "Smashed it",
+    "cheerAllHit2": "Crushed it",
+    "cheerAllHit3": "Nailed every rep",
+    "cheerAllHit4": "Strong session",
+    "cheerAllHit5": "Gains banked",
+    "cheerDone1": "Good grind",
+    "cheerDone2": "Hard work done",
+    "cheerDone3": "Work banked"
   },
   "program": {
     "title": "Program",

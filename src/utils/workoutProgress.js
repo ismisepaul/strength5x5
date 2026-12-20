@@ -6,6 +6,19 @@ import { targetReps } from '../utils';
 // `planned` the session's whole target load. `stage` names the moment the band's
 // encouragement speaks to, in priority order: 'done', 'lastSet', 'start', 'lastLift',
 // 'liftDone' (a lift just finished; `finishedId` names it), 'halfway', else 'going'.
+// End-of-workout phrases, gym-floor praise. A clean session (every set at its target)
+// gets the big ones; a session with a miss still gets credit for the work, just not a
+// claim that every rep landed.
+export const FINISH_ALL_HIT = [1, 2, 3, 4, 5].map(n => `workout.cheerAllHit${n}`);
+export const FINISH_DONE = [1, 2, 3].map(n => `workout.cheerDone${n}`);
+
+// One phrase per workout, not per render: the pick is keyed to the session's start
+// time, so it holds steady through the session (and a reload) and changes next time.
+export function pickForSession(pool, startedAt) {
+  const seed = Math.abs(Math.floor(Number(startedAt) || 0));
+  return pool[seed % pool.length];
+}
+
 export function workoutProgress(exercises = []) {
   const total = exercises.reduce((n, ex) => n + ex.setsCompleted.length, 0);
   const done = exercises.reduce((n, ex) => n + ex.setsCompleted.filter(r => r !== null).length, 0);
@@ -38,5 +51,8 @@ export function workoutProgress(exercises = []) {
   else if (done * 2 >= total) stage = 'halfway';
   else stage = 'going';
 
-  return { total, done, left, segments, stage, moved, planned, finishedId };
+  // Every set hit its target: the only finish that gets the big praise.
+  const allHit = left === 0 && segments.every(lift => lift.every(s => s === 'hit'));
+
+  return { total, done, left, segments, stage, moved, planned, finishedId, allHit };
 }

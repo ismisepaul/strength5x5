@@ -408,8 +408,11 @@ always on.
   read "Rest timer" over a dimmed `ink/40` 0:00, never the session clock, which would
   just repeat the right side. The right side is the session: its clock, always, under an
   accent kicker that names the moment: "Let's go" before the first set, "{Lift} done"
-  between lifts, "Halfway there", "Last lift", "Last set", "Well done", and otherwise
-  just "Workout". Milestones come from `workoutProgress` (`src/utils/workoutProgress.js`)
+  between lifts, "Halfway there", "Last lift", "Last set". At the end, one phrase picked per workout (keyed to `startedAt`, so it
+  holds through the session and a reload): when every set hit its target, gym-floor
+  praise ("Smashed it", "Crushed it", "Nailed every rep", "Strong session", "Gains
+  banked"); with any miss, credit for the work that doesn't claim every rep landed
+  ("Good grind", "Hard work done", "Work banked"). Otherwise just "Workout". Milestones come from `workoutProgress` (`src/utils/workoutProgress.js`)
   and never comment on missed sets.
   **Workout progress strip.** Along the strip's bottom, `WorkoutProgress` draws one
   segment per work set (warm-up excluded), grouped by lift with a gap between lifts and

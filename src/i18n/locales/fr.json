@@ -96,9 +96,16 @@
     "cheerLiftDone": "{{exercise}} terminé",
     "cheerHalfway": "À mi-parcours",
     "cheerLastLift": "Dernier exercice",
-    "cheerDone": "Bravo",
     "lifted": "soulevés",
-    "target": "objectif"
+    "target": "objectif",
+    "cheerAllHit1": "Tu as tout déchiré",
+    "cheerAllHit2": "Carton plein",
+    "cheerAllHit3": "Toutes les reps validées",
+    "cheerAllHit4": "Séance solide",
+    "cheerAllHit5": "Gains en banque",
+    "cheerDone1": "Belle bagarre",
+    "cheerDone2": "Travail accompli",
+    "cheerDone3": "Séance en banque"
   },
   "program": {
     "title": "Programme",
