@@ -88,7 +88,17 @@
     "tapToSkipWarmup": "Tap to skip warm-up",
     "upNextTapToStart": "Up next · tap to start",
     "liftRowAria": "{{exercise}}, {{weight}} kg, {{done}} of {{total}} sets logged. {{status}}",
-    "warmFirst": "Warm up first: 20 kg × 5, {{prep}} kg × 3"
+    "warmFirst": "Warm up first: 20 kg × 5, {{prep}} kg × 3",
+    "progressAria": "Workout progress: {{done}} of {{total}} sets logged",
+    "lastSet": "Last set",
+    "rowHint": "Tap any other lift to open it.",
+    "cheerStart": "Let's go",
+    "cheerLiftDone": "{{exercise}} done",
+    "cheerHalfway": "Halfway there",
+    "cheerLastLift": "Last lift",
+    "cheerDone": "Well done",
+    "lifted": "lifted",
+    "target": "target"
   },
   "program": {
     "title": "Program",
@@ -256,7 +266,6 @@
     }
   },
   "timer": {
-    "inSession": "In workout",
     "rest": "Rest",
     "getReady": "Get ready",
     "lift": "Lift",
@@ -264,7 +273,8 @@
     "dismiss": "Dismiss",
     "workoutComplete": "Workout complete",
     "movementFinished": "Movement finished",
-    "workout": "Workout"
+    "workout": "Workout",
+    "restIdle": "Rest timer"
   },
   "log": {
     "title": "Log",

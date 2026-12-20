@@ -23,9 +23,13 @@ describe('RestTimer', () => {
     startedAt: Date.now(),
   };
 
-  it('renders the in-session state with no controls when no timer is running', () => {
-    render(<RestTimer {...defaultProps} />);
-    expect(screen.getByText('In workout')).toBeInTheDocument();
+  it('renders an idle rest clock with no controls when no timer is running', () => {
+    const { container } = render(<RestTimer {...defaultProps} />);
+    expect(screen.getByText('Rest timer')).toBeInTheDocument();
+    // The left digits are only ever rest: idle reads a dimmed 0:00, never the session
+    // clock, which already sits on the right.
+    expect(digitsEl(container)).toHaveTextContent('0:00');
+    expect(digitsEl(container).className).toContain('text-ink/40');
     expect(screen.queryByLabelText('Skip rest')).not.toBeInTheDocument();
     expect(screen.queryByLabelText('Dismiss')).not.toBeInTheDocument();
   });
@@ -270,5 +274,45 @@ describe('RestTimer', () => {
     expect(screen.getByText('Workout complete')).toBeInTheDocument();
     expect(screen.queryByText('Movement finished')).not.toBeInTheDocument();
     expect(screen.getByLabelText('Dismiss')).toBeInTheDocument();
+  });
+});
+
+describe('RestTimer workout progress', () => {
+  const ex = (id, weight, setsCompleted) => ({ id, weight, reps: 5, setsCompleted });
+  const props = {
+    seconds: 60, total: 90, isExerciseComplete: false, isExpired: false, isActive: false,
+    onSkip: vi.fn(), startedAt: Date.now(),
+  };
+  const render2 = (exercises) => render(<RestTimer {...props} exercises={exercises} />);
+
+  it('shows the weight lifted so far and the day\'s target under the set strip', () => {
+    render2([ex('squat', 60, [5, 4, null, null, null]), ex('bench', 40, [null, null, null, null, null])]);
+    // 60x5 + 60x4 = 540 lifted; (60 + 40) x 5 x 5 = 2,500 target.
+    expect(screen.getByText('540 kg')).toBeInTheDocument();
+    expect(screen.getByText('lifted')).toBeInTheDocument();
+    expect(screen.getByText('2,500 kg')).toBeInTheDocument();
+    expect(screen.getByText('target')).toBeInTheDocument();
+    expect(screen.getByRole('progressbar', { name: 'Workout progress: 2 of 10 sets logged' })).toBeInTheDocument();
+  });
+
+  it('marks a missed set by a dashed segment, and the next set to log in the accent', () => {
+    const { container } = render2([ex('squat', 60, [5, 4, null, null, null])]);
+    const segs = [...container.querySelectorAll('[data-segment]')].map(s => s.dataset.segment);
+    expect(segs).toEqual(['hit', 'missed', 'next', 'open', 'open']);
+    expect(container.querySelector('[data-segment="missed"]').className).toContain('border-dashed');
+  });
+
+  it.each([
+    ['before the first set', [[null, null], [null, null]], "Let's go"],
+    ['between sets', [[5, null, null], [null, null, null]], 'Workout'],
+    ['when a lift has just finished', [[5, 5], [null, null], [null, null]], 'Back Squat done'],
+    ['past halfway', [[5, 5], [5, 5, null], [null, null]], 'Halfway there'],
+    ['on the last lift', [[5, 5], [5, null, null]], 'Last lift'],
+    ['with one set to go', [[5, 5], [5, null]], 'Last set'],
+    ['once every set is logged', [[5, 5], [5, 5]], 'Well done'],
+  ])('names the moment over the session clock %s', (_, sets, text) => {
+    const ids = ['squat', 'bench', 'row'];
+    render2(sets.map((s, i) => ex(ids[i], 50, s)));
+    expect(screen.getByText(text)).toBeInTheDocument();
   });
 });

@@ -225,7 +225,8 @@ local to `TrainScreen`; logging, timing and progression all still go through App
 - **Up next:** while a lift is held, or while the warm-up is open, the next lift's row
   is outlined in the accent (`border-accent`, 10px radius) and reads "Up next · tap to
   start" (on the warm-up: "Tap to skip warm-up"). Tapping it moves on early.
-- The rest timer stays the top band. The tab bar never collapses.
+- The rest timer stays the top band, and carries the workout's progress (see the
+  timer strip in §4). The tab bar never collapses.
 
 **ExerciseCard (the open lift).** `surface`, 10px radius, `ink/14` border. Top to bottom:
 - Kicker `Now · set N of M` (`All M sets logged` once done) with a `?` toggle at the
@@ -240,11 +241,15 @@ local to `TrainScreen`; logging, timing and progression all still go through App
 - `BarLoad`: the bar for the set in progress, always visible (see below).
 - Set targets, then the missed-reps note when a set is short.
 
-**LiftRow.** One line, ≥52px tall, on a faded rule: name, status (`N of M sets`,
-`5 × 5`, `Done`, or the up-next prompt), one small pip per set, the weight in
-`font-display`, a caret. Pips are 12×8 rounded rectangles: hit is solid accent, missed
-is **dashed** on `neutral-tint`, open is a hollow `ink/32` outline, so status is shape
-as well as colour. A finished lift's row is dimmed.
+**LiftRow.** The open card, closed: same `surface`, 1px `ink/14` border and 10px radius
+(accent border when up next), ≥56px tall, so it reads as something that opens rather
+than as information. Name, status (`N of M sets`, `5 × 5`, `Done`, or the up-next
+prompt), one small pip per set, the weight in `font-display`, and a bold down caret
+(`ink/62`, accent when up next). Pressing it scales to 99% and darkens to `ink/5`. Pips
+are 12×8 rounded rectangles: hit is solid accent, missed is **dashed** on
+`neutral-tint`, open is a hollow `ink/32` outline, so status is shape as well as
+colour. A finished lift's name is dimmed. Tapping a row is taught in the open card's
+`?` help ("Tap any other lift to open it.").
 
 **Warm-up card.** The first card of a Standard workout, for the opening lift: empty bar
 × 5, then a prep set × 3 at `round((20 + (weight−20) × 0.6) / 2.5) × 2.5` kg
@@ -397,8 +402,25 @@ always on.
   already past when it came back from a reload, or one the marker was dragged back
   behind in Settings, is stamped as passed without sounding, so neither a reopen nor a
   drag replays a burst of catch-up chimes. A preset passed while Sound alert is off is
-  stamped too, so switching sound back on mid-rest doesn't replay it either. The session
-  clock in the strip's corner reads off the same render pass as the rest digits (not its
+  stamped too, so switching sound back on mid-rest doesn't replay it either.
+  **Left is rest, right is the session.** The left kicker and digits are only ever this
+  rest: with no rest running (before the first set, or after a lift's last set) they
+  read "Rest timer" over a dimmed `ink/40` 0:00, never the session clock, which would
+  just repeat the right side. The right side is the session: its clock, always, under an
+  accent kicker that names the moment: "Let's go" before the first set, "{Lift} done"
+  between lifts, "Halfway there", "Last lift", "Last set", "Well done", and otherwise
+  just "Workout". Milestones come from `workoutProgress` (`src/utils/workoutProgress.js`)
+  and never comment on missed sets.
+  **Workout progress strip.** Along the strip's bottom, `WorkoutProgress` draws one
+  segment per work set (warm-up excluded), grouped by lift with a gap between lifts and
+  each group's width following its set count, ending at a `FlagCheckered` (filled accent
+  once every set is logged). Segments use `LiftRow`'s pip language: hit solid accent,
+  missed dashed on `neutral-tint`, open hollow, and the next set to log outlined in the
+  accent. Separate segments, never a continuous fill, so it can't read as a second rest
+  track. Under it, 11px mono: "{kg} lifted" at the start (each logged set's weight × the
+  reps it got) and "target {kg}" under the flag (the session's planned load). It is a
+  `role="progressbar"` labelled "Workout progress: N of M sets logged".
+  The session clock in the strip's corner reads off the same render pass as the rest digits (not its
   own independent polling interval) specifically so the two numbers can't visibly drift
   out of phase with each other.
   Changing the rest interval in Settings **retargets a rest already in progress**

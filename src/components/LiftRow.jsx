@@ -1,9 +1,10 @@
 import React from 'react';
-import { CaretRight } from '@phosphor-icons/react';
+import { CaretDown } from '@phosphor-icons/react';
 
 // A lift (or the warm-up) that isn't the one in hand, folded to one line on the live
 // workout: name, a status line, a pip per set and the weight. Tapping it brings that
-// lift up as the main card. `upNext` outlines the row in the accent -- it marks the
+// lift up as the main card. It is drawn as the open card closed -- same surface, border
+// and radius, with a down caret -- so it reads as something that opens, not as info. `upNext` outlines the row in the accent -- it marks the
 // lift that comes next while a finished lift rests (or while warming up), and tapping
 // it is how you move on early.
 //
@@ -20,7 +21,7 @@ const LiftRow = ({ name, status, weight, pips, upNext = false, onClick, ariaLabe
   <button
     onClick={onClick}
     aria-label={ariaLabel}
-    className={`w-full min-h-[52px] flex items-center gap-3 text-left ${upNext ? 'px-3 rounded-[10px] border border-accent' : 'px-1 rule-fade'}`}
+    className={`w-full min-h-[56px] px-3 flex items-center gap-3 text-left rounded-[10px] border bg-surface transition-transform active:scale-[0.99] active:bg-ink/5 ${upNext ? 'border-accent' : 'border-ink/14'}`}
   >
     <span className="flex-1 min-w-0 flex flex-col gap-0.5">
       <span className={`text-card font-medium truncate ${muted ? 'text-ink/62' : ''}`}>{name}</span>
@@ -36,7 +37,7 @@ const LiftRow = ({ name, status, weight, pips, upNext = false, onClick, ariaLabe
     <span className="min-w-16 text-right font-display text-[17px] font-semibold tabular-nums shrink-0">
       {weight} <span className="font-sans text-[12px] font-normal text-ink/62">kg</span>
     </span>
-    <CaretRight size={14} aria-hidden="true" className="text-ink/40 shrink-0" />
+    <CaretDown size={15} weight="bold" aria-hidden="true" className={`shrink-0 ${upNext ? 'text-accent-300' : 'text-ink/62'}`} />
   </button>
 );
 

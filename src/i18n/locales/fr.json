@@ -88,7 +88,17 @@
     "tapToSkipWarmup": "Touchez pour passer l'échauffement",
     "upNextTapToStart": "Ensuite · touchez pour commencer",
     "liftRowAria": "{{exercise}}, {{weight}} kg, {{done}} séries sur {{total}} validées. {{status}}",
-    "warmFirst": "Échauffez-vous d'abord : 20 kg × 5, {{prep}} kg × 3"
+    "warmFirst": "Échauffez-vous d'abord : 20 kg × 5, {{prep}} kg × 3",
+    "progressAria": "Progression de la séance : {{done}} séries sur {{total}} validées",
+    "lastSet": "Dernière série",
+    "rowHint": "Touchez un autre exercice pour l'ouvrir.",
+    "cheerStart": "C'est parti",
+    "cheerLiftDone": "{{exercise}} terminé",
+    "cheerHalfway": "À mi-parcours",
+    "cheerLastLift": "Dernier exercice",
+    "cheerDone": "Bravo",
+    "lifted": "soulevés",
+    "target": "objectif"
   },
   "program": {
     "title": "Programme",
@@ -256,7 +266,6 @@
     }
   },
   "timer": {
-    "inSession": "Entraînement en cours",
     "rest": "Repos",
     "getReady": "Prêt",
     "lift": "Lève",
@@ -264,7 +273,8 @@
     "dismiss": "Fermer",
     "workoutComplete": "Entraînement terminé",
     "movementFinished": "Mouvement terminé",
-    "workout": "Entraînement"
+    "workout": "Entraînement",
+    "restIdle": "Repos"
   },
   "log": {
     "title": "Historique",

@@ -64,6 +64,7 @@ const WarmupCard = ({ liftId, sets, done, onToggle, onOpenGuide }) => {
       {helpOpen && (
         <div className="mt-3">
           <p className="text-[12.5px] leading-snug text-ink/62">{t('workout.warmupHint')}</p>
+          <p className="text-[12.5px] leading-snug mt-1 text-ink/62">{t('workout.rowHint')}</p>
           <button
             onClick={onOpenGuide}
             className="flex items-center gap-1 min-h-9 mt-1 text-[12.5px] font-medium text-accent-300"

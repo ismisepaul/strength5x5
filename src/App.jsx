@@ -778,6 +778,7 @@ const App = () => {
           isExerciseComplete={isExerciseComplete} isExpired={timer.isExpired} isActive={timer.isActive}
           onSkip={handleTimerSkip} elapsed={timer.elapsed}
           startedAt={currentWorkout?.startedAt}
+          exercises={currentWorkout?.exercises}
         />
       )}
 

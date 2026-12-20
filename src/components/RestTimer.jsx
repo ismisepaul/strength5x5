@@ -3,11 +3,13 @@ import { useTranslation } from 'react-i18next';
 import { SkipForward, Hourglass, HourglassLow, Barbell } from '@phosphor-icons/react';
 import { formatClock, restElapsedFromTimer, rawRestElapsedFromTimer } from '../utils';
 import { useElapsedSince } from '../hooks/useElapsedSince';
+import WorkoutProgress from './WorkoutProgress';
+import { workoutProgress } from '../utils/workoutProgress';
 import { REST_WARNING_SECONDS, CUSTOM_REST_MAX, REST_CEILING_SETTLE_SECONDS, REST_PRESETS } from '../constants';
 
 const pct = (n, denom) => (denom > 0 ? `${Math.min(100, Math.max(0, (n / denom) * 100))}%` : '0%');
 
-const RestTimer = React.memo(({ seconds, total, onSkip, isExerciseComplete, isExpired, isActive, elapsed, startedAt }) => {
+const RestTimer = React.memo(({ seconds, total, onSkip, isExerciseComplete, isExpired, isActive, elapsed, startedAt, exercises }) => {
   const { t } = useTranslation();
   // useTimer already re-renders this component every 250ms while rest is running (via
   // seconds/elapsed), so the session clock piggybacks on that same render instead of
@@ -56,13 +58,15 @@ const RestTimer = React.memo(({ seconds, total, onSkip, isExerciseComplete, isEx
   let kicker, digits, showSkip, accentState, StateIcon;
   if (isExerciseComplete) {
     kicker = isExerciseComplete === 'workout' ? t('timer.workoutComplete') : t('timer.movementFinished');
-    digits = sessionElapsed;
+    // The left digits are only ever rest; the session clock lives on the right, so
+    // showing it here too was the same number twice. No rest running reads 0:00, dimmed.
+    digits = 0;
     showSkip = true;
     accentState = true;
   } else {
     // Three silhouettes, three rest states, nothing that moves -- the glyph itself is
     // the signal once the ceiling wash has settled and nothing else on the strip is
-    // animating. It only appears while rest is actually running: "In workout" and the
+    // animating. It only appears while rest is actually running: the idle "Rest timer" and the
     // two completion banners above stay glyph-less, so its mere presence already means
     // "resting" and the vocabulary never has to grow past these three.
     //
@@ -79,11 +83,11 @@ const RestTimer = React.memo(({ seconds, total, onSkip, isExerciseComplete, isEx
       : isExpired ? Barbell
         : isWarning ? HourglassLow
           : Hourglass;
-    kicker = !resting ? t('timer.inSession')
+    kicker = !resting ? t('timer.restIdle')
       : isExpired ? t('timer.lift')
         : isWarning ? t('timer.getReady')
           : t('timer.rest');
-    digits = resting ? restElapsed : sessionElapsed;
+    digits = resting ? restElapsed : 0;
     showSkip = false;
     accentState = resting && (isWarning || isExpired || atCeiling);
   }
@@ -102,6 +106,20 @@ const RestTimer = React.memo(({ seconds, total, onSkip, isExerciseComplete, isEx
   // Same isExpired-not-over>0 reasoning as the kicker above: the bar should thicken the
   // instant the Lift phase starts, not wait for `over` to tick past zero.
   const thickBar = emphasis || isExpired;
+
+  // Left is this rest; right is the whole session: its clock, always, under a word for
+  // the moment (a lift just done, halfway, last lift, last set, well done). The strip
+  // along the band's bottom carries the sets, with the weight lifted so far beneath its
+  // start and the day's target beneath its finish flag.
+  const progress = exercises?.length ? workoutProgress(exercises) : null;
+  const cheer = !progress ? null
+    : progress.stage === 'done' ? t('workout.cheerDone')
+      : progress.stage === 'lastSet' ? t('workout.lastSet')
+        : progress.stage === 'start' ? t('workout.cheerStart')
+          : progress.stage === 'lastLift' ? t('workout.cheerLastLift')
+            : progress.stage === 'liftDone' ? t('workout.cheerLiftDone', { exercise: t('exercises.' + progress.finishedId) })
+              : progress.stage === 'halfway' ? t('workout.cheerHalfway')
+                : t('timer.workout');
 
   return (
     <div className="relative flex-none pt-4 px-5 pb-3 bg-surface-deep">
@@ -131,7 +149,7 @@ const RestTimer = React.memo(({ seconds, total, onSkip, isExerciseComplete, isEx
               {StateIcon && <span data-state-icon><StateIcon size={13} weight="fill" aria-hidden="true" /></span>}
               {kicker}
             </p>
-            <p className={`font-mono font-bold tabular-nums leading-none ${emphasis ? 'text-[52px]' : 'text-[44px]'} ${accentState ? 'text-accent-300' : ''}`}>{formatClock(digits * 1000)}</p>
+            <p className={`font-mono font-bold tabular-nums leading-none ${emphasis ? 'text-[52px]' : 'text-[44px]'} ${!resting ? 'text-ink/40' : accentState ? 'text-accent-300' : ''}`}>{formatClock(digits * 1000)}</p>
           </div>
           {over > 0 && (
             // The main digits already read total rest elapsed -- this is the delta past
@@ -153,8 +171,8 @@ const RestTimer = React.memo(({ seconds, total, onSkip, isExerciseComplete, isEx
             ><SkipForward size={14} weight="fill" /></button>
           )}
         </div>
-        <div className="text-right">
-          <p className="font-mono text-kicker font-bold uppercase tracking-[0.14em] text-accent-300 mb-0.5">{t('timer.workout')}</p>
+        <div className="text-right min-w-0">
+          <p className="font-mono text-kicker font-bold uppercase tracking-[0.14em] text-accent-300 mb-0.5 truncate">{cheer ?? t('timer.workout')}</p>
           <p className={`font-mono text-[16px] tabular-nums leading-none text-ink/60`}>{formatClock(sessionElapsed * 1000)}</p>
         </div>
       </div>
@@ -238,6 +256,15 @@ const RestTimer = React.memo(({ seconds, total, onSkip, isExerciseComplete, isEx
           )}
         </div>
       </div>
+      {progress && (
+        <div className="mt-2">
+          <WorkoutProgress exercises={exercises} />
+          <div className="flex justify-between mt-1.5 font-mono text-tab tabular-nums">
+            <span><span className="text-ink/85 font-bold">{progress.moved.toLocaleString()} kg</span> <span className="text-ink/50">{t('workout.lifted')}</span></span>
+            <span><span className="text-ink/50">{t('workout.target')}</span> <span className="text-ink/85 font-bold">{progress.planned.toLocaleString()} kg</span></span>
+          </div>
+        </div>
+      )}
     </div>
   );
 });

@@ -158,6 +158,7 @@ const ExerciseCard = React.memo(({ ex, exIdx, onToggleSet, onOpenRepPicker, onWe
       {helpOpen && (
         <div className="mt-3">
           <p className={`text-[12.5px] leading-snug ${mutedClass}`}>{t('workout.setHint', { count: targetReps(ex, currentSetIndex) })}</p>
+          <p className={`text-[12.5px] leading-snug mt-1 ${mutedClass}`}>{t('workout.rowHint')}</p>
           <button
             onClick={onOpenGuide}
             className="flex items-center gap-1 min-h-9 mt-1 text-[12.5px] font-medium text-accent-300"
