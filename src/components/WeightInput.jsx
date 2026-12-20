@@ -3,15 +3,18 @@ import { useTranslation } from 'react-i18next';
 import { Minus, Plus } from '@phosphor-icons/react';
 import StepperButton from './StepperButton';
 import { roundWeight } from '../utils';
+import { KgUnit } from './WeightFigure';
 
 // One weight control for the whole app: steppers are always tappable, the number
 // is always typeable. Draft state is local to each instance, so several of these
 // can be open on screen at once without stomping on each other.
+//
+// Two sizes from the numeral scale (design-system.md §2): `hero` is the weight in hand
+// on the live workout card, `prominent` is every editable weight in a list -- Train's
+// idle rows, the Program tab's Madcow top sets and the Log's add/edit modal alike.
 const VARIANTS = {
-  // The lift in hand on the live workout card: the weight is the card's headline.
-  hero: { size: 44, iconSize: 16, valueClass: 'text-[40px] leading-none', width: 'w-[120px]' },
-  prominent: { size: 44, iconSize: 15, valueClass: 'text-[26px]', width: 'w-[56px]' },
-  compact: { size: 40, iconSize: 16, valueClass: 'text-[16px]', width: 'w-14' },
+  hero: { size: 44, iconSize: 16, valueClass: 'text-weight leading-none', width: 'w-[120px]' },
+  prominent: { size: 44, iconSize: 15, valueClass: 'text-edit', width: 'w-[56px]' },
 };
 
 export const parseWeightInput = (str) => {
@@ -86,7 +89,7 @@ const WeightInput = ({ value, increment = 2.5, min = 0, onChange, label, variant
             aria-label={t(inputAriaKey, { name: label })}
             className={`${width} text-center ${valueClass} font-display font-semibold tabular-nums text-accent-300 bg-transparent border-0 border-b-[1.5px] border-ink/26 focus:border-accent focus:outline-none`}
           />
-          <span className={`text-[13px] ${mutedClass}`}>kg</span>
+          <KgUnit />
         </div>
         <StepperButton
           onClick={() => step(increment)}

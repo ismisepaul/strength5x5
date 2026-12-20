@@ -81,11 +81,11 @@ const ExerciseCard = React.memo(({ ex, exIdx, onToggleSet, onOpenRepPicker, onWe
           className={`w-9 h-9 -my-2 -mr-2.5 flex items-center justify-center ${helpOpen ? 'text-accent-300' : 'text-ink/50'}`}
         ><Question size={17} /></button>
       </div>
-      <h3 className="font-display font-semibold tracking-[-0.025em] text-[20px] mt-1.5 truncate">{exName}</h3>
+      <h3 className="font-display font-semibold tracking-[-0.025em] text-heading mt-1.5 truncate">{exName}</h3>
       {isRamped && (
-        <p className={`text-[12.5px] tabular-nums ${mutedClass}`}>{t('workout.rampSetsMeta', { sets: ex.sets, from: bottomWeight, to: topWeight })}</p>
+        <p className={`text-meta tabular-nums ${mutedClass}`}>{t('workout.rampSetsMeta', { sets: ex.sets, from: bottomWeight, to: topWeight })}</p>
       )}
-      {warmHint && <p className={`text-[12.5px] ${mutedClass}`}>{warmHint}</p>}
+      {warmHint && <p className={`text-meta ${mutedClass}`}>{warmHint}</p>}
       <div className="mt-2 flex justify-center">
         {isRamped ? (
           <WeightInput
@@ -135,20 +135,20 @@ const ExerciseCard = React.memo(({ ex, exIdx, onToggleSet, onOpenRepPicker, onWe
                 aria-label={`Set ${ri + 1}${r !== null ? `, ${r} reps` : ''}`}
                 className={`relative w-full aspect-[1.35] rounded-[10px] flex items-center justify-center transition-all touch-manipulation ${locked ? 'opacity-35' : 'active:scale-90'} ${stateClass}`}
               >
-                <span className="font-display text-[20px] font-semibold tabular-nums">{r !== null ? r : target}</span>
+                <span className="font-display text-heading font-semibold tabular-nums">{r !== null ? r : target}</span>
                 {missed && (
                   <span className="absolute -top-1 -right-1 w-[19px] h-[19px] rounded-full bg-neutral-tint flex items-center justify-center">
                     <X size={9} weight="bold" />
                   </span>
                 )}
               </button>
-              {isRamped && <span className={`font-display text-kicker tabular-nums ${ri === topIndex ? 'font-semibold text-accent-300' : mutedClass}`}>{ex.setWeights[ri]}</span>}
+              {isRamped && <span className={`text-tab tabular-nums ${ri === topIndex ? 'font-semibold text-accent-300' : mutedClass}`}>{ex.setWeights[ri]}</span>}
             </div>
           );
         })}
       </div>
       {hasMissed && (
-        <p className="flex items-center gap-1 text-[12.5px] mt-3">
+        <p className="flex items-center gap-1 text-meta mt-3">
           <ArrowBendDownRight size={13} className="text-accent shrink-0" />
           <span className="text-ink/78">
             {isRamped ? t('workout.missedNoteTopSet') : t('workout.missedNote', { weight: ex.weight })}
@@ -157,11 +157,11 @@ const ExerciseCard = React.memo(({ ex, exIdx, onToggleSet, onOpenRepPicker, onWe
       )}
       {helpOpen && (
         <div className="mt-3">
-          <p className={`text-[12.5px] leading-snug ${mutedClass}`}>{t('workout.setHint', { count: targetReps(ex, currentSetIndex) })}</p>
-          <p className={`text-[12.5px] leading-snug mt-1 ${mutedClass}`}>{t('workout.rowHint')}</p>
+          <p className={`text-meta leading-snug ${mutedClass}`}>{t('workout.setHint', { count: targetReps(ex, currentSetIndex) })}</p>
+          <p className={`text-meta leading-snug mt-1 ${mutedClass}`}>{t('workout.rowHint')}</p>
           <button
             onClick={onOpenGuide}
-            className="flex items-center gap-1 min-h-9 mt-1 text-[12.5px] font-medium text-accent-300"
+            className="flex items-center gap-1 min-h-9 mt-1 text-meta font-medium text-accent-300"
           ><Info size={13} /> {t('technique.openAria', { exercise: exName })}</button>
         </div>
       )}

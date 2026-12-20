@@ -3,8 +3,11 @@ import { useTranslation } from 'react-i18next';
 import { ArrowUp, ArrowDown, Minus } from '@phosphor-icons/react';
 import { getWeekDayStates, getWeekTonnageComparison, getWeekLiftProjection, getWorkoutStats } from '../utils/chartData';
 import WeekPips from './WeekPips';
+import WeightFigure from './WeightFigure';
 
-const DAY_BOX = 'flex-1 h-[30px] rounded-lg flex items-center justify-center text-[11px] font-medium';
+const DAY_BOX = 'flex-1 h-[30px] rounded-lg flex items-center justify-center text-tab font-medium';
+// One miss/deload chip, the same size as the Log row's (design-system.md §3).
+const CHIP = 'text-meta px-2 py-0.5 rounded-md border border-dashed border-ink/40 text-ink/62 whitespace-nowrap';
 const DAY_STATE_CLASS = {
   trained: 'border border-accent bg-accent-900 text-accent-300',
   todayTrain: 'border border-dashed border-accent text-accent-300',
@@ -82,22 +85,22 @@ const WeekProgressCard = ({ history, liftIds, weights, remainingSessionLiftIds, 
           <div key={id} className="flex items-center justify-between gap-2.5">
             <span className="text-body">{t('exercises.' + id)}</span>
             {progress.status === 'up' && (
-              <span className="font-display font-semibold text-body tabular-nums text-accent-300">{progress.from} → {progress.to} kg</span>
+              <WeightFigure value={`${progress.from} → ${progress.to}`} className="text-accent-300" />
             )}
             {progress.status === 'deload' && (
               <span className="flex items-center gap-2 shrink-0">
-                <span className="text-tab px-1.5 py-0.5 rounded-md border border-dashed border-ink/40 text-ink/62">{t('log.weekCard.deloadChip')}</span>
-                <span className="font-display font-semibold text-body tabular-nums text-ink/62">{progress.from} → {progress.to} kg</span>
+                <span className={CHIP}>{t('log.weekCard.deloadChip')}</span>
+                <WeightFigure value={`${progress.from} → ${progress.to}`} className="text-ink/62" />
               </span>
             )}
             {progress.status === 'held' && (
               <span className="flex items-center gap-2 shrink-0">
-                <span className="text-tab px-1.5 py-0.5 rounded-md border border-dashed border-ink/40 text-ink/62">{t('log.miss', { count: 1 })}</span>
-                <span className="font-display font-semibold text-body tabular-nums text-ink/62">{t('log.weekCard.holds', { weight: progress.weight })}</span>
+                <span className={CHIP}>{t('log.miss', { count: 1 })}</span>
+                <span className="text-body text-ink/62">{t('log.weekCard.holds', { weight: progress.weight })}</span>
               </span>
             )}
             {(progress.status === 'flat' || progress.status === 'first') && (
-              <span className="font-display font-semibold text-body tabular-nums text-ink/62">{progress.weight} kg</span>
+              <WeightFigure value={progress.weight} className="text-ink/62" />
             )}
           </div>
         ))}
@@ -106,7 +109,7 @@ const WeekProgressCard = ({ history, liftIds, weights, remainingSessionLiftIds, 
       <div className="flex items-baseline justify-between pt-3 rule-fade-top">
         <span className="font-mono text-kicker font-bold uppercase tracking-[0.14em] text-ink/62">{t('log.weekCard.liftedThisWeek')}</span>
         <span className="flex items-baseline gap-2">
-          <span className="font-display font-semibold text-body tabular-nums text-ink/85">{thisWeek.toLocaleString()} kg</span>
+          <WeightFigure value={thisWeek.toLocaleString()} mono />
           <span className={`inline-flex items-center gap-[3px] text-tab ${trendClass}`}>
             <TrendIcon size={11} weight="bold" className="shrink-0" />
             {trendLabel}

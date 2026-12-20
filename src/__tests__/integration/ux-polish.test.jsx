@@ -123,7 +123,7 @@ describe('Workout completion summary', () => {
     await user.click(screen.getByText('Finish workout'));
 
     const dialog = await screen.findByRole('dialog', { name: 'Workout complete' });
-    expect(dialog).toHaveTextContent('Total Time');
+    expect(dialog).toHaveTextContent('Total time');
     // Clock-formatted (m:ss), not formatDuration's whole-minute rounding.
     expect(dialog.textContent).toMatch(/\d+:\d{2}/);
     // Per-set splits were computed, so each exercise shows its subtotal. The clicks

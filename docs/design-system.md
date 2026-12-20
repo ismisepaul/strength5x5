@@ -67,13 +67,13 @@ silently overrides the stock palette of the same name.
 
 ### Alpha, not new colors
 
-Muted text and borders are the ink token at reduced alpha (`text-ink/55`), never a
+Muted text and borders are the ink token at reduced alpha (`text-ink/62`), never a
 separate grey. Canonical steps:
 
 | Use | Value |
 | --- | --- |
-| Secondary text | `text-ink/55` |
-| Tertiary text / meta | `text-ink/45` |
+| Secondary text, meta, the `kg` unit, carets | `text-ink/62` (the one muted step: `/60` and `/70` were folded into it) |
+| Tertiary text | `text-ink/45` |
 | Faint text / captions | `text-ink/38` |
 | Inactive tab, disabled label | `text-ink/35` |
 | Unlogged set number | `text-ink/85` |
@@ -83,19 +83,62 @@ separate grey. Canonical steps:
 
 ### Type scale
 
-| Role | Size / weight |
-| --- | --- |
-| Page title | 24px / 500 |
-| Hero (workout name on Train) | 32px / 500 |
-| Working-weight numeral (`WeightInput` `prominent`) | 26px / 500 |
-| Card title | 15–17px / 600 |
-| Body | 13.5–15px |
-| Meta | 12–12.5px |
-| Kicker | 10.5px / 600, uppercase, letter-spacing .14em, accent |
-| Tab label | 11px (the one exception below the 12px type floor besides kickers) |
+Every size is a token in the `@theme` block of [src/index.css](../src/index.css), so it
+is a utility (`text-row`, `text-meta`). There are no hardcoded `text-[Npx]` sizes and no
+stock `text-sm`/`text-lg` in `src/`; the one exception is the 9px plate label on a narrow
+plate in `BarLoad` (`NARROW_PLATE_TEXT`), where 10.5px will not fit.
 
-**Kickers are the only uppercase text in the app.** **Type floor is 12px** everywhere
-except kickers (10.5px) and tab labels (11px).
+| Token | Size | Role |
+| --- | --- | --- |
+| `text-kicker` | 10.5px | Kickers (mono, uppercase, .14em, accent), plate labels, timer marks |
+| `text-tab` | 11px | Tab labels, ramp weights under set targets, day boxes, small chips |
+| `text-meta` | 13px | Meta lines, captions, labels, miss chips, the `kg` unit |
+| `text-body` | 13.5px | Body copy, secondary buttons |
+| `text-card` | 15px | Exercise names in lists, card titles, primary buttons |
+| `text-row` | 17px | Read-only weights in rows (`WeightFigure`), header wordmark |
+| `text-heading` | 20px | Open lift name, modal titles, set-target numerals |
+| `text-title` | 24px | Page titles |
+| `text-edit` | 26px | Every editable list weight (`WeightInput` `prominent`) |
+| `text-hero` | 32px | Workout name on Train |
+| `text-weight` | 40px | The weight in hand (`WeightInput` `hero`, the warm-up card), the Stats Big-3 total |
+| `text-timer` | 44px | Rest clock |
+| `text-timer-lg` | 52px | Rest clock, emphasised |
+
+When a new size seems needed, snap it to the nearest token rather than add one.
+
+**Kickers are the only uppercase text in the app.** Labels, chips, toggles and buttons
+are sentence case. **Type floor is 13px** for anything a sentence would say, with
+kickers (10.5px) and the `text-tab` roles above as the exceptions.
+
+### Numerals
+
+A weight is drawn in one of four roles, picked by what the person can do with it:
+
+| Role | Size | Colour | Where |
+| --- | --- | --- | --- |
+| **In hand** | `text-weight` 40 | `text-accent-300` | The open lift's `WeightInput` `hero`, the warm-up card's current set |
+| **Editable** | `text-edit` 26 | accent | `WeightInput` `prominent`: Train idle rows, Program top sets, the Log's entry sheet |
+| **Row** | `text-row` 17 | ink | Read-only weights in rows: `LiftRow`, Log entries, Stats rows, deload previews, CSV import |
+| **Inline** | the sentence's size | the sentence's colour | Weights inside a sentence or meta line (`text-meta tabular-nums`, Inter) |
+
+Accent is reserved for a weight that is in hand, editable, or trending up (a Log week
+card projection). Everything else is ink. The Stats Big-3 total is the one 40px figure in
+ink. Tonnage (planned load, week total, range volume) is set in mono (`WeightFigure mono`).
+
+Read-only figures go through [WeightFigure.jsx](../src/components/WeightFigure.jsx)
+(`size="row"` or `"weight"`, `mono` for tonnage), so the number and unit always pair the
+same way.
+
+### The `kg` unit
+
+- Always "60 kg": a space before the unit, and that space is a no-break space (`\u00a0`) so
+  the number and unit never wrap apart. In JS use `formatKg(value)` or `KG_SPACE` from
+  [utils.js](../src/utils.js); in locale strings write `\u00a0kg`. Screen-reader labels
+  (`*Aria` keys, `aria-label`s) keep a plain space.
+- A standalone unit next to a large figure is `KgUnit`: Inter 400, `text-meta`,
+  `text-ink/62`. It is never accent and never the figure's size, whatever colour the
+  figure is.
+- A unit inside a sentence takes the sentence's own style.
 
 ### Typography
 
@@ -119,7 +162,7 @@ The header wordmark lockup gives `Strength` full ink weight and drops `5x5` to
 `font-medium text-ink/40`, so the name reads as a word with a qualifier:
 
 ```jsx
-<h1 className="font-display text-[17px] font-semibold tracking-[-0.02em]">
+<h1 className="font-display text-row font-semibold tracking-[-0.02em]">
   {t('app.titleMain')} <span className="font-medium text-ink/40">{t('app.titleSuffix')}</span>
 </h1>
 ```
@@ -176,9 +219,20 @@ a card inside a card — use rows with fading rules.
 
 **Rows.** Label left, value right, fading rule underneath. This is the default layout
 for lists (exercise lists, options, program editor). On Train's idle screen, each row
-also carries a small always-visible plate-stack preview under the exercise name
-(`PlateStrip.jsx`, decorative/`aria-hidden`) — scaled down from the same `PLATE_STYLES`
-map `BarSetupDiagram` uses for the full bar-load diagram (`src/plateStyles.js`).
+also carries a small always-visible plate preview under the exercise name: `BarLoad`
+at `size="mini"` (see BarLoad below).
+
+**Exercise names** in any list (Train idle, `LiftRow`, Log entries, Program days, deload
+previews, the completion summary) are `font-display text-card font-semibold
+tracking-[-0.025em]`. The open lift's name on its card is `text-heading`.
+
+**Rows that open something** (Stats lifts, `LiftRow`) use the `LiftRow` shell: `surface`,
+1px `ink/14` border, 10px radius, `min-h-[56px] px-3`, pressing scales to 99%. A row that
+only shows information stays a plain row with a fading rule.
+
+**Carets.** One caret: Phosphor regular at 16px, `text-ink/62` (accent where the row is
+up next or open). `CaretRight` means the row opens another view; `CaretDown` means it
+expands in place, and rotates 180° (`rotate-180`) while open. There is no `CaretUp`.
 
 **Planned load.** A "PLANNED LOAD" kicker + total kg row sits above Start workout on
 the idle screen, from `plannedVolume()` in [utils.js](../src/utils.js) — `weight × sets
@@ -260,25 +314,29 @@ done from the opening lift's row ("Tap to skip warm-up"); there is no separate s
 button. Bench, row and the B-day lifts show the one-line "Warm up first" note instead
 of a card. Madcow has no warm-up card: its ramp already climbs from light.
 
-**BarLoad (bar on the live card).** One side of the bar, read left to right: shaft
-stub, collar, plates heaviest first, sleeve. Each plate is drawn at half its
-`PLATE_STYLES` height and 26px wide with its weight printed on it (10.5px/600), so
-colour is never the only cue; past eight plates (over 287.5 kg) plates narrow to fit
-rather than overflow. A caption reads "Per side", or "Empty bar" when nothing is
-loaded. `role="img"` with an aria-label that spells out the plates.
+**BarLoad (the one plate drawing).** [BarLoad.jsx](../src/components/BarLoad.jsx) is
+the only way the app draws plates; there is no second diagram. One side of the bar, read
+left to right: shaft stub, collar, plates heaviest first (from `calculatePlates`, the
+greedy 25/20/15/10/5/2.5/1.25-per-side breakdown), sleeve. Two sizes, same parts:
 
-**Idle bar-setup diagram.** `BarSetupDiagram`, on the idle Train screen, is the larger
-version: built from `calculatePlates` (the same greedy 25/20/15/10/5/2.5/1.25-per-side
-breakdown used elsewhere) — shaft, collar, one chip per plate (largest first, tallest
-first), then a sleeve labelled "20". Plate fills are standard muted plate colours
-scoped to the plate diagrams (and the idle-row `PlateStrip`) only, declared in
+- **`full`** (default): the open lift's card on the live workout, and the expanded
+  panel of an idle Train row. Each plate is drawn at half its `PLATE_STYLES` height and
+  26px wide with its weight printed on it (`text-kicker`, 600), so colour is never the
+  only cue; past eight plates (over 287.5 kg) plates narrow to fit rather than overflow,
+  and their label drops to 9px, the one hardcoded size in `src/`. A caption reads
+  "Per side · 20 kg bar", or "Empty bar · 20 kg" when nothing is loaded. `role="img"`
+  with an aria-label that spells out the plates.
+- **`mini`**: under each exercise name on Train's idle screen. Plates at a sixth of
+  their height, 6px wide, unlabelled; no caption; `aria-hidden` (the row's weight
+  already says it). An empty bar draws the bar alone.
+
+The bar's shaft, collar and sleeve are `bg-ink/30` at both sizes. Plate fills are
+standard muted plate colours scoped to this drawing only, declared in
 [plateStyles.js](../src/plateStyles.js): 25 `#a8403e`, 20 `#37628f`, 15 `#b8971f`
 with `#1a1608` text, 10 `#3a7a53`, 5 `#2a2c38`, 2.5 `#5f636f`, 1.25 `#7c8090`, with
-light `#e9e9ed` text elsewhere. Plate heights are 118/112/100/88/70/56/44px
-respectively (the idle-row strip scales these down by /6, `BarLoad` by /2). Colours
-here are fixed hex, not theme tokens — the diagram reads the same in light and dark
-mode. A caption below reads "Per side · 20 kg bar · {total} total", or "Empty bar ·
-20 kg" when loaded weight is at or below the bar itself.
+light `#e9e9ed` text elsewhere. Plate heights are 118/112/100/88/70/56/44px at full
+`PLATE_STYLES` scale (`full` draws them at /2, `mini` at /6). Colours here are fixed
+hex, not theme tokens, so the drawing reads the same in light and dark mode.
 
 **Switches.** Custom 46×26 track, 20px knob (`translate-x-[21px]` when on) — accent border,
 `accent-900` track and accent knob when on; `ink/18` border and neutral knob when off.
@@ -290,10 +348,9 @@ the reference case.
 
 **Steppers.** Every − / + control shares one `StepperButton` component: 8px radius,
 outlined `ink/18` border. `ProgramEditor` sets/reps use the default 40×40px / 16px icon.
-Weight editing (see below) uses the 44×44px / 15px-icon `prominent` variant on Train,
-and the 40×40px / 16px-icon `compact` variant on the Program tab and in the Log.
-`RestIntervalControl` (see below) uses 44×44px / 16px icons — the same footprint as
-`prominent` with `compact`'s icon size, since it flanks a fill track rather than a
+Weight editing (see below) uses 44×44px / 15px icons everywhere (`WeightInput`
+`prominent`), and 44×44px / 16px icons on the open lift (`hero`). `RestIntervalControl`
+(see below) uses 44×44px / 16px icons, since it flanks a fill track rather than a
 typeable number. `StepperButton`'s `dimmed` prop (opacity-35) marks one pressed against
 a bound it can't move past without disabling it — the tap still lands and is what
 surfaces the explanation for why it won't go further.
@@ -450,11 +507,14 @@ always on.
   row: a − stepper, the number itself, and a + stepper are all always visible and
   always usable.
   - The number is a bare `<input inputMode="decimal">`, transparent background, a
-    1.5px `ink/18` bottom border that turns accent on focus, a muted "kg" suffix
-    beside it.
-  - Three variants: `hero` (40px number, 120px wide, 44px steppers / 16px icons, for the open lift on the live workout), `prominent` (26px/500 number, 56px wide, 44px
-    steppers / 15px icons — Train idle rows) and `compact` (16px/500 number, 40px
-    steppers / 16px icons — Madcow top sets and the Log modal).
+    1.5px `ink/18` bottom border that turns accent on focus, and the standard `KgUnit`
+    beside it (see "The `kg` unit" in §2).
+  - Two variants, matching the numeral roles in §2: `hero` (`text-weight` 40px, 120px
+    wide, 44px steppers / 16px icons) for the open lift on the live workout, and
+    `prominent` (`text-edit` 26px, 56px wide, 44px steppers / 15px icons) for every
+    editable list weight: Train idle rows, the Program tab's Madcow top sets and the
+    Log's entry sheet. The old 16px `compact` variant is gone, so an editable weight is
+    the same size wherever it appears.
   - **Editing is draft-based, but local to each field.** Focusing the input seeds a
     draft from the current value and selects it; typing only mutates that draft.
     It commits on blur or Enter — parsing the draft (comma decimals accepted),
@@ -606,6 +666,12 @@ grep -roE "(bg|text|border|ring|from|to|fill|stroke)-(emerald|rose|amber|indigo|
 # no shouting type
 grep -ro "font-black" src
 grep -ro "uppercase" src   # kickers only
+
+# every size is a token (one hit: BarLoad's NARROW_PLATE_TEXT; ErrorBoundary is out of scope)
+grep -rnE "text-\[[0-9.]+px\]|\btext-(xs|sm|base|lg|xl)\b" src --include='*.jsx'
+
+# kg takes a no-break space in copy (the only hits should be *Aria keys, which keep a plain space)
+grep -rnE "([0-9]|\}\}) ?kg\b" src/i18n/locales | grep -v 'u00a0kg'
 
 # font-mono paired with an unloaded weight (only 400/700 are imported — see Typography in §2)
 grep -rno "font-mono[^\"'\`]*font-\(medium\|semibold\)\|font-\(medium\|semibold\)[^\"'\`]*font-mono" src

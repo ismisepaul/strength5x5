@@ -78,7 +78,7 @@ const RestIntervalControl = ({ preferredRest, setPreferredRest }) => {
           <p className="text-card font-semibold">{t('options.restInterval')}</p>
           <p className="text-meta leading-tight text-ink/62">{t('options.restIntervalDesc')}</p>
         </div>
-        <span className="font-mono text-[26px] font-bold leading-none tabular-nums text-accent-300 shrink-0">
+        <span className="font-mono text-edit font-bold leading-none tabular-nums text-accent-300 shrink-0">
           {formatClock(preferredRest * 1000)}
         </span>
       </div>
@@ -113,7 +113,7 @@ const RestIntervalControl = ({ preferredRest, setPreferredRest }) => {
             className="absolute top-1/2 w-1 h-6 rounded-full bg-accent pointer-events-none"
             style={{ left: `${fillPct}%`, transform: 'translate(-50%, -50%)' }}
           />
-          <div className="absolute inset-0 flex items-center justify-center text-[11.5px] text-ink/45 pointer-events-none">
+          <div className="absolute inset-0 flex items-center justify-center text-tab text-ink/45 pointer-events-none">
             {t('options.restIntervalDragHint', { min: formatClock(CUSTOM_REST_MIN * 1000), max: formatClock(CUSTOM_REST_MAX * 1000) })}
           </div>
         </div>
@@ -131,7 +131,7 @@ const RestIntervalControl = ({ preferredRest, setPreferredRest }) => {
           <button
             key={secs}
             onClick={() => jumpTo(secs)}
-            className={`flex-1 h-9 rounded-lg border font-mono text-[13px] tabular-nums ${
+            className={`flex-1 h-9 rounded-lg border font-mono text-meta tabular-nums ${
               preferredRest === secs ? 'border-accent bg-accent-900 text-accent-300' : 'border-ink/18 text-ink/62'
             }`}
           >{formatClock(secs * 1000)}</button>
@@ -145,7 +145,7 @@ const RestIntervalControl = ({ preferredRest, setPreferredRest }) => {
       {notice && (
         <div className="mt-3 pl-[11px] border-l-2 border-accent flex gap-[7px] items-start">
           <Warning size={14} weight="bold" className="text-accent-300 shrink-0 mt-0.5" />
-          <p className="text-[12px] leading-[1.55] text-ink/62">
+          <p className="text-meta leading-[1.55] text-ink/62">
             {t(notice === 'cap' ? 'options.restIntervalCapExplainer' : 'options.restIntervalShortWarning')}
           </p>
         </div>

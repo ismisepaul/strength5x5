@@ -18,7 +18,7 @@ const CompletionSummaryModal = ({ completionSummary, onDone }) => {
       <p className="font-mono text-kicker font-bold uppercase tracking-[0.14em] text-accent-300 mb-4">{t('completion.kicker')}</p>
       {totalTime && (
         <div className="flex items-center justify-between px-4 py-2.5 rounded-lg mb-5 bg-surface-deep">
-          <span className="text-meta uppercase text-ink/62">{t('completion.totalTime')}</span>
+          <span className="text-meta text-ink/62">{t('completion.totalTime')}</span>
           <span className="font-mono text-card tabular-nums">{totalTime}</span>
         </div>
       )}
@@ -38,7 +38,7 @@ const CompletionSummaryModal = ({ completionSummary, onDone }) => {
           return (
             <div key={ex.id} className="p-3 rounded-lg border bg-surface-deep border-ink/14">
               <div className="flex items-center justify-between">
-                <span className="text-card font-medium">{t('exercises.' + ex.id)}</span>
+                <span className="font-display text-card font-semibold tracking-[-0.025em]">{t('exercises.' + ex.id)}</span>
                 {progressed ? (
                   <span className="flex items-center gap-1 text-body text-accent"><TrendUp size={14} />{t('completion.progressedTo', { from: ex.weight, to: nextWeight })}</span>
                 ) : (
@@ -56,7 +56,7 @@ const CompletionSummaryModal = ({ completionSummary, onDone }) => {
                       style={{ width: `calc((100% - ${SET_BLOCK_GAP * (setColumns - 1)}px) / ${setColumns})` }}
                       className="shrink-0 max-w-[3.5rem] rounded-lg py-1.5 bg-surface"
                     >
-                      <div className={`font-display font-semibold text-body tabular-nums leading-none ${failed && !passed ? 'text-ink' : 'text-ink/70'}`}>{val}</div>
+                      <div className={`font-display font-semibold text-body tabular-nums leading-none ${failed && !passed ? 'text-ink' : 'text-ink/62'}`}>{val}</div>
                       {hasSplits && <div className={`font-mono text-meta tabular-nums leading-none mt-1 ${mutedColor}`}>{split ?? '–'}</div>}
                     </div>
                   );
@@ -67,7 +67,7 @@ const CompletionSummaryModal = ({ completionSummary, onDone }) => {
           );
         })}
       </div>
-      <button onClick={onDone} className="w-full h-12 flex items-center justify-center rounded-lg border border-accent text-accent-300 font-medium text-[14.5px] active:scale-95">{t('completion.done')}</button>
+      <button onClick={onDone} className="w-full h-12 flex items-center justify-center rounded-lg border border-accent text-accent-300 font-medium text-card active:scale-95">{t('completion.done')}</button>
     </Modal>
   );
 };

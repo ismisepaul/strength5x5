@@ -440,6 +440,14 @@ export function calculatePlates(totalWeight) {
   return res;
 }
 
+// A weight with its unit, for a weight inside a sentence or a string: "60 kg", the
+// number and unit joined by a no-break space so they never wrap apart. A weight drawn
+// on its own uses <WeightFigure> instead (design-system.md §2, "kg").
+export const KG_SPACE = '\u00a0';
+export function formatKg(value) {
+  return `${value}${KG_SPACE}kg`;
+}
+
 export function calculateWarmup(workingWeight) {
   return roundWeight(workingWeight * 0.6);
 }

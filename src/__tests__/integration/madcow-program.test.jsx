@@ -1,3 +1,4 @@
+import { weightText } from '../helpers/weight';
 import { describe, it, expect, beforeEach, vi } from 'vitest';
 import { render, screen, within, fireEvent } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
@@ -44,8 +45,8 @@ describe('Switching to Madcow', () => {
     await user.click(screen.getByText('Madcow 5×5'));
 
     const dialog = screen.getByRole('dialog', { name: 'Switch to Madcow 5×5?' });
-    expect(within(dialog).getByText('115kg → 107.5kg top set')).toBeInTheDocument();
-    expect(within(dialog).getByText('67.5kg → 60kg top set')).toBeInTheDocument();
+    expect(within(dialog).getByText('115 kg → 107.5 kg top set')).toBeInTheDocument();
+    expect(within(dialog).getByText('67.5 kg → 60 kg top set')).toBeInTheDocument();
 
     await user.click(within(dialog).getByText('Switch'));
 
@@ -165,7 +166,7 @@ describe('Stats under Madcow', () => {
 
     await user.click(screen.getByLabelText('Stats'));
     const squatCard = screen.getByText('Back Squat', { selector: 'p.text-card' }).closest('button');
-    expect(within(squatCard).getByText('107.5kg')).toBeInTheDocument();
+    expect(within(squatCard).getByText(weightText('107.5 kg'))).toBeInTheDocument();
   });
 });
 
@@ -310,7 +311,7 @@ describe('Switching back to Standard', () => {
     await user.click(screen.getByText('Standard 5×5'));
 
     const dialog = screen.getByRole('dialog', { name: 'Back to Standard 5×5?' });
-    expect(within(dialog).getByText('120kg every set')).toBeInTheDocument();
+    expect(within(dialog).getByText('120 kg every set')).toBeInTheDocument();
     await user.click(within(dialog).getByText('Switch'));
 
     const stored = JSON.parse(localStorage.getItem(STORAGE_KEY));
@@ -336,7 +337,7 @@ describe('Switching back to Standard', () => {
     // The preview matches what actually gets saved -- 125 (Standard), not 120
     // (the Madcow top set).
     const dialog = screen.getByRole('dialog', { name: 'Back to Standard 5×5?' });
-    expect(within(dialog).getByText('125kg every set')).toBeInTheDocument();
+    expect(within(dialog).getByText('125 kg every set')).toBeInTheDocument();
 
     await user.click(within(dialog).getByText('Switch'));
 
@@ -368,7 +369,7 @@ describe('Returning to a Madcow block in progress', () => {
     // seeded from Standard's (unrelated, since it's untouched) weights.
     const dialog = screen.getByRole('dialog', { name: 'Resume Madcow 5×5?' });
     expect(within(dialog).getByText(/week 6/)).toBeInTheDocument();
-    expect(within(dialog).getByText('130kg top set')).toBeInTheDocument();
+    expect(within(dialog).getByText('130 kg top set')).toBeInTheDocument();
 
     await user.click(within(dialog).getByText('Switch'));
 

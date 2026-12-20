@@ -1,16 +1,14 @@
 import React from 'react';
 
 const VARIANT_TEXT = {
-  uppercase: 'text-meta uppercase tracking-wide',
-  medium: 'text-[13px] font-medium',
+  plain: 'text-meta',
+  medium: 'text-meta font-medium',
 };
 
-// Two visual variants exist because the app has never settled on one: Settings and
-// the Log's date-range control use an uppercase meta label, the Program tab uses
-// medium-weight body text. Preserved as-is (each call site keeps its exact prior
-// appearance) pending an owner decision on which should win -- see
-// docs/refactor-plan.md Phase 5.
-const Segmented = ({ options, value, onChange, variant = 'uppercase' }) => {
+// Settings, Stats and the Log's date-range control use a plain meta label; the Program
+// tab's day picker uses medium weight. Both are sentence case: uppercase is for kickers
+// only (docs/design-system.md, Type scale).
+const Segmented = ({ options, value, onChange, variant = 'plain' }) => {
   const mutedClass = 'text-ink/62';
   return (
     <div className="flex rounded-lg border overflow-hidden border-ink/10">

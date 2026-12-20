@@ -350,7 +350,7 @@ describe('Settings', () => {
     // "1:30" or "3:00" too, for an unrelated reference point, so asserting on the
     // marker specifically (rather than "this text appears nowhere on the page") is what
     // actually proves whether a retarget happened.
-    const markerLabel = (container) => container.querySelector('.text-\\[10px\\]');
+    const markerLabel = (container) => container.querySelector('.border-t-accent-300')?.previousElementSibling;
 
     it('retargets the running rest marker instead of waiting for the next set', async () => {
       const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime });
@@ -531,8 +531,8 @@ describe('Deload', () => {
 
     await startWorkout(user);
     const dialog = screen.getByRole('dialog', { name: 'Deload recommendation' });
-    expect(within(dialog).getByText(/100kg/)).toBeInTheDocument();
-    expect(within(dialog).getByText(/90kg/)).toBeInTheDocument();
+    expect(within(dialog).getByText(/100 kg/)).toBeInTheDocument();
+    expect(within(dialog).getByText(/90 kg/)).toBeInTheDocument();
   });
 
   it('does not prompt long-break deload again after accepting then discarding workout', async () => {
