@@ -52,9 +52,9 @@ const WarmupCard = ({ liftId, sets, done, onToggle, onOpenGuide }) => {
                 onClick={() => { if (!locked) onToggle(i); }}
                 disabled={locked}
                 aria-label={t(done[i] ? 'workout.warmupSetDoneAria' : 'workout.warmupSetAria', { n: i + 1, reps: s.reps, weight: s.weight })}
-                className={`w-full aspect-square rounded-[10px] flex items-center justify-center transition-all touch-manipulation ${locked ? 'opacity-35' : 'active:scale-90'} ${stateClass}`}
+                className={`w-full aspect-[1.35] rounded-[10px] flex items-center justify-center transition-all touch-manipulation ${locked ? 'opacity-35' : 'active:scale-90'} ${stateClass}`}
               >
-                <span className="font-display text-[24px] font-semibold tabular-nums">{s.reps}</span>
+                <span className="font-display text-[20px] font-semibold tabular-nums">{s.reps}</span>
               </button>
               <span className="font-display text-kicker tabular-nums text-ink/62">{s.weight}</span>
             </div>

@@ -133,9 +133,9 @@ const ExerciseCard = React.memo(({ ex, exIdx, onToggleSet, onOpenRepPicker, onWe
                 onContextMenu={(e) => e.preventDefault()}
                 disabled={locked}
                 aria-label={`Set ${ri + 1}${r !== null ? `, ${r} reps` : ''}`}
-                className={`relative w-full aspect-square rounded-[10px] flex items-center justify-center transition-all touch-manipulation ${locked ? 'opacity-35' : 'active:scale-90'} ${stateClass}`}
+                className={`relative w-full aspect-[1.35] rounded-[10px] flex items-center justify-center transition-all touch-manipulation ${locked ? 'opacity-35' : 'active:scale-90'} ${stateClass}`}
               >
-                <span className="font-display text-[24px] font-semibold tabular-nums">{r !== null ? r : target}</span>
+                <span className="font-display text-[20px] font-semibold tabular-nums">{r !== null ? r : target}</span>
                 {missed && (
                   <span className="absolute -top-1 -right-1 w-[19px] h-[19px] rounded-full bg-neutral-tint flex items-center justify-center">
                     <X size={9} weight="bold" />

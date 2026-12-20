@@ -127,8 +127,7 @@ The header wordmark lockup gives `Strength` full ink weight and drops `5x5` to
 ### Radii
 
 8–10px for cards, buttons and controls. 12px for centred modals, `14px 14px 0 0` for
-bottom sheets. Set targets are rounded rectangles at `rounded-[10px]` (square on the live
-workout card, `aspect-[1.35]` where a logged set renders read-only);
+bottom sheets. Set targets are `aspect-[1.35]` rounded rectangles at `rounded-[10px]`;
 adherence dots are the only full circles. `rounded-2xl` / `rounded-3xl` /
 `rounded-[2rem]` / `rounded-[2.5rem]` are gone.
 
@@ -185,12 +184,10 @@ map `BarSetupDiagram` uses for the full bar-load diagram (`src/plateStyles.js`).
 the idle screen, from `plannedVolume()` in [utils.js](../src/utils.js) — `weight × sets
 × reps` for Standard's flat entries, summed per-set for Madcow's ramped entries.
 
-**Set targets.** Rounded rectangles (`rounded-[10px]`, filling their flex slot), number in
-`font-display font-semibold tabular-nums`. On the live workout card they are the thing a
-lifter touches between every set, so they are the biggest controls on screen:
-`aspect-square` (about 58×58 at phone width) with a 24px number. Where a logged set
-renders read-only (Log, `EditEntryModal`) they stay `aspect-[1.35]` with a 20px number.
-Either way the row reads like a loaded bar rather than five dots, and a logged set is
+**Set targets.** `aspect-[1.35]` rounded rectangles (`rounded-[10px]`, filling their
+flex slot), 20px `font-display font-semibold tabular-nums` number, roughly twice the tap
+area of a circle, and the row reads like a loaded bar rather than five dots. The same
+size on the live workout card, the warm-up card and read-only views. A logged set is
 readable at arm's length:
 
 | State | Treatment |
@@ -241,7 +238,7 @@ local to `TrainScreen`; logging, timing and progression all still go through App
 - `WeightInput` in the `hero` variant (40px number), centred. Under Madcow it edits the
   set in progress.
 - `BarLoad`: the bar for the set in progress, always visible (see below).
-- Square set targets, then the missed-reps note when a set is short.
+- Set targets, then the missed-reps note when a set is short.
 
 **LiftRow.** One line, ≥52px tall, on a faded rule: name, status (`N of M sets`,
 `5 × 5`, `Done`, or the up-next prompt), one small pip per set, the weight in
@@ -252,7 +249,7 @@ as well as colour. A finished lift's row is dimmed.
 **Warm-up card.** The first card of a Standard workout, for the opening lift: empty bar
 × 5, then a prep set × 3 at `round((20 + (weight−20) × 0.6) / 2.5) × 2.5` kg
 (`warmupSets` in utils.js). Same layout as `ExerciseCard` with a fixed weight (not
-editable) and square ticks that log in order. Warm-up ticks live in App keyed to the
+editable) and set-target ticks that log in order. Warm-up ticks live in App keyed to the
 session's `startedAt`; they are never saved to the workout or its history. Skipping is
 done from the opening lift's row ("Tap to skip warm-up"); there is no separate skip
 button. Bench, row and the B-day lifts show the one-line "Warm up first" note instead

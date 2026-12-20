@@ -202,10 +202,10 @@ describe('ExerciseCard', () => {
     expect(missedSet.className).toContain('border-dashed');
   });
 
-  it('renders set targets as large square rounded rectangles, not circles', () => {
+  it('renders set targets as wide rounded rectangles, not circles', () => {
     render(<ExerciseCard {...defaultProps} />);
     const setButton = screen.getByLabelText('Set 1');
-    expect(setButton.className).toContain('aspect-square');
+    expect(setButton.className).toContain('aspect-[1.35]');
     expect(setButton.className).toContain('rounded-[10px]');
     expect(setButton.className).not.toContain('rounded-full');
   });
