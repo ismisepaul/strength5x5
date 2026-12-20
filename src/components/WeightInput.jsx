@@ -8,6 +8,8 @@ import { roundWeight } from '../utils';
 // is always typeable. Draft state is local to each instance, so several of these
 // can be open on screen at once without stomping on each other.
 const VARIANTS = {
+  // The lift in hand on the live workout card: the weight is the card's headline.
+  hero: { size: 44, iconSize: 16, valueClass: 'text-[40px] leading-none', width: 'w-[120px]' },
   prominent: { size: 44, iconSize: 15, valueClass: 'text-[26px]', width: 'w-[56px]' },
   compact: { size: 40, iconSize: 16, valueClass: 'text-[16px]', width: 'w-14' },
 };

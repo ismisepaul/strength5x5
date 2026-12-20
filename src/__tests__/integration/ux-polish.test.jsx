@@ -3,7 +3,7 @@ import { render, screen, waitFor, act } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import App from '../../App';
 import { STORAGE_KEY, ACTIVE_WORKOUT_KEY } from '../../constants';
-import { START_BUTTON, startWorkout } from '../helpers/train';
+import { START_BUTTON, startWorkout, logAllSets } from '../helpers/train';
 
 const yesterdayISO = new Date(Date.now() - 86400000).toISOString();
 
@@ -96,13 +96,7 @@ describe('Workout completion summary', () => {
 
     await startWorkout(user);
 
-    const setButtons = screen.getAllByRole('button').filter(btn => {
-      const label = btn.getAttribute('aria-label');
-      return label && label.startsWith('Set ');
-    });
-    for (const btn of setButtons) {
-      await user.click(btn);
-    }
+    await logAllSets(user);
 
     await user.click(screen.getByText('Finish workout'));
 
@@ -124,13 +118,7 @@ describe('Workout completion summary', () => {
 
     await startWorkout(user);
 
-    const setButtons = screen.getAllByRole('button').filter(btn => {
-      const label = btn.getAttribute('aria-label');
-      return label && label.startsWith('Set ');
-    });
-    for (const btn of setButtons) {
-      await user.click(btn);
-    }
+    await logAllSets(user);
 
     await user.click(screen.getByText('Finish workout'));
 
@@ -150,13 +138,7 @@ describe('Workout completion summary', () => {
     render(<App />);
 
     await startWorkout(user);
-    const setButtons = screen.getAllByRole('button').filter(btn => {
-      const label = btn.getAttribute('aria-label');
-      return label && label.startsWith('Set ');
-    });
-    for (const btn of setButtons) {
-      await user.click(btn);
-    }
+    await logAllSets(user);
     await user.click(screen.getByText('Finish workout'));
 
     await waitFor(() => expect(screen.getByText('Done')).toBeInTheDocument());

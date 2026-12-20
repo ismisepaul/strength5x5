@@ -63,7 +63,7 @@ describe('Rest timer button behavior', () => {
 
     expect(screen.queryByText('Movement finished')).not.toBeInTheDocument();
     expect(screen.queryByText('Lifting')).not.toBeInTheDocument();
-    expect(screen.getByText('In workout')).toBeInTheDocument();
+    expect(screen.getByText('Rest timer')).toBeInTheDocument();
   });
 });
 

@@ -93,90 +93,34 @@ describe('ExerciseCard', () => {
     expect(onWeightChange).toHaveBeenCalledWith(57.5);
   });
 
-  it('keeps the warm-up and bar-setup panels closed by default', () => {
+  it('always shows the loaded bar: one side, plates numbered, labelled per side', () => {
     render(<ExerciseCard {...defaultProps} />);
-    expect(screen.queryByText('Prep')).not.toBeInTheDocument();
-    expect(screen.queryByText(/Per side/)).not.toBeInTheDocument();
+    expect(screen.getByRole('img', { name: 'Bar loaded with 20 kg per side' })).toBeInTheDocument();
+    expect(screen.getByText('Per side')).toBeInTheDocument();
   });
 
-  it('opens the warm-up panel showing empty bar, prep, and working weight rows', async () => {
-    const user = userEvent.setup();
+  it('labels an unloaded bar as the empty bar', () => {
+    render(<ExerciseCard {...defaultProps} ex={{ ...baseEx, weight: 20 }} />);
+    expect(screen.getByRole('img', { name: 'Empty bar' })).toBeInTheDocument();
+    expect(screen.queryByText('Per side')).not.toBeInTheDocument();
+  });
+
+  it('has no warm-up, ramp or bar-setup disclosures any more', () => {
     render(<ExerciseCard {...defaultProps} />);
-    await user.click(screen.getByText('Warm-up'));
-    expect(screen.getByText('Empty bar')).toBeInTheDocument();
-    expect(screen.getByText('20 kg × 5')).toBeInTheDocument();
-    expect(screen.getByText('Prep')).toBeInTheDocument();
-    expect(screen.getByText('45 kg × 3')).toBeInTheDocument();
-    expect(screen.getByText('Working weight')).toBeInTheDocument();
-    expect(screen.getByText('60 kg × 5')).toBeInTheDocument();
-  });
-
-  it('opens the bar-setup panel showing the plate diagram and per-side caption', async () => {
-    const user = userEvent.setup();
-    render(<ExerciseCard {...defaultProps} />);
-    await user.click(screen.getByText('Bar setup'));
-    expect(screen.getByText('Per side · 20 kg bar · 60 total')).toBeInTheDocument();
-    expect(screen.getAllByText('20').length).toBeGreaterThanOrEqual(2);
-  });
-
-  it('shows the empty-bar caption in the bar-setup panel when weight is at the empty bar', async () => {
-    const user = userEvent.setup();
-    const emptyBarEx = { ...baseEx, weight: 20 };
-    render(<ExerciseCard {...defaultProps} ex={emptyBarEx} />);
-    await user.click(screen.getByText('Bar setup'));
-    expect(screen.getByText('Empty bar · 20 kg')).toBeInTheDocument();
-  });
-
-  it('opening the bar-setup panel closes an open warm-up panel', async () => {
-    const user = userEvent.setup();
-    render(<ExerciseCard {...defaultProps} />);
-    await user.click(screen.getByText('Warm-up'));
-    expect(screen.getByText('Prep')).toBeInTheDocument();
-    await user.click(screen.getByText('Bar setup'));
-    expect(screen.queryByText('Prep')).not.toBeInTheDocument();
-    expect(screen.getByText('Per side · 20 kg bar · 60 total')).toBeInTheDocument();
-  });
-
-  it('retires the Warm-up disclosure once the first set is logged, keeping Bar setup', () => {
-    const { rerender } = render(<ExerciseCard {...defaultProps} />);
-    expect(screen.getByText('Warm-up')).toBeInTheDocument();
-
-    const afterSet1 = { ...baseEx, setsCompleted: [5, null, null, null, null] };
-    rerender(<ExerciseCard {...defaultProps} ex={afterSet1} />);
-    expect(screen.queryByText('Warm-up')).not.toBeInTheDocument();
-    expect(screen.getByText('Bar setup')).toBeInTheDocument();
-  });
-
-  it('keeps a ramped card\'s "Ramp" disclosure after its first set is logged', () => {
-    const rampedEx = {
-      id: 'squat', name: 'Back Squat', sets: 3, setWeights: [35, 45, 55], setReps: [5, 5, 5],
-      increment: 2.5, weight: 55, setsCompleted: [null, null, null],
-    };
-    const { rerender } = render(<ExerciseCard {...defaultProps} ex={rampedEx} setWeightMin={20} onSetWeightChange={vi.fn()} />);
-    expect(screen.getByText('Ramp')).toBeInTheDocument();
-
-    const afterSet1 = { ...rampedEx, setsCompleted: [5, null, null] };
-    rerender(<ExerciseCard {...defaultProps} ex={afterSet1} setWeightMin={20} onSetWeightChange={vi.fn()} />);
-    expect(screen.getByText('Ramp')).toBeInTheDocument();
-  });
-
-  it('retires the whole footer, panels included, once every set is logged', () => {
-    const complete = { ...baseEx, setsCompleted: [5, 5, 5, 5, 5] };
-    render(<ExerciseCard {...defaultProps} ex={complete} />);
     expect(screen.queryByText('Warm-up')).not.toBeInTheDocument();
     expect(screen.queryByText('Bar setup')).not.toBeInTheDocument();
-    expect(screen.queryByText('Prep')).not.toBeInTheDocument();
-    expect(screen.queryByText(/Per side/)).not.toBeInTheDocument();
   });
 
-  it('brings the footer back if the last logged set is undone', () => {
-    const complete = { ...baseEx, setsCompleted: [5, 5, 5, 5, 5] };
-    const { rerender } = render(<ExerciseCard {...defaultProps} ex={complete} />);
-    expect(screen.queryByText('Bar setup')).not.toBeInTheDocument();
+  it('heads the card with the set in progress, then with every set logged', () => {
+    const { rerender } = render(<ExerciseCard {...defaultProps} ex={{ ...baseEx, setsCompleted: [5, null, null, null, null] }} />);
+    expect(screen.getByText('Now · set 2 of 5')).toBeInTheDocument();
+    rerender(<ExerciseCard {...defaultProps} ex={{ ...baseEx, setsCompleted: [5, 5, 5, 5, 5] }} />);
+    expect(screen.getByText('All 5 sets logged')).toBeInTheDocument();
+  });
 
-    const reopened = { ...baseEx, setsCompleted: [5, 5, 5, 5, null] };
-    rerender(<ExerciseCard {...defaultProps} ex={reopened} />);
-    expect(screen.getByText('Bar setup')).toBeInTheDocument();
+  it('shows a later lift\'s warm-up note when given one', () => {
+    render(<ExerciseCard {...defaultProps} warmHint="Warm up first: 20 kg × 5, 32.5 kg × 3" />);
+    expect(screen.getByText('Warm up first: 20 kg × 5, 32.5 kg × 3')).toBeInTheDocument();
   });
 
   describe('ramped (Madcow) exercise', () => {
@@ -192,24 +136,16 @@ describe('ExerciseCard', () => {
     };
     const rampedProps = { ...defaultProps, ex: rampedEx, setWeightMin: 20, onSetWeightChange: vi.fn() };
 
-    it('shows the bar setup for the set in progress, not the top set', async () => {
-      const user = userEvent.setup();
+    it('loads the bar for the set in progress, not the top set', () => {
       render(<ExerciseCard {...rampedProps} />);
-      await user.click(screen.getByText('Bar setup'));
-      expect(screen.getByText('Per side · 20 kg bar · 35 total')).toBeInTheDocument();
+      expect(screen.getByRole('img', { name: 'Bar loaded with 5 + 2.5 kg per side' })).toBeInTheDocument();
     });
 
-    it('advances the bar setup to the next set once the current one is logged', async () => {
-      const user = userEvent.setup();
+    it('moves the bar to the next set once the current one is logged', () => {
       const { rerender } = render(<ExerciseCard {...rampedProps} />);
-      await user.click(screen.getByText('Bar setup'));
-      expect(screen.getByText('Per side · 20 kg bar · 35 total')).toBeInTheDocument();
-
-      // Re-render as the app would after set 1 is logged -- the panel stays open and
-      // should track set 2's weight without the user re-opening it.
       const afterSet1 = { ...rampedEx, setsCompleted: [5, null, null] };
       rerender(<ExerciseCard {...rampedProps} ex={afterSet1} />);
-      expect(screen.getByText('Per side · 20 kg bar · 45 total')).toBeInTheDocument();
+      expect(screen.getByRole('img', { name: 'Bar loaded with 10 + 2.5 kg per side' })).toBeInTheDocument();
     });
   });
 
@@ -274,11 +210,25 @@ describe('ExerciseCard', () => {
     expect(setButton.className).not.toContain('rounded-full');
   });
 
-  it('shows the teaching caption on the first exercise until a set is logged', () => {
-    const { rerender } = render(<ExerciseCard {...defaultProps} showHint={true} />);
-    expect(screen.getByText(/Long-press to set exact count/)).toBeInTheDocument();
+  it('keeps the how-to behind the help toggle, closed until asked for', async () => {
+    const user = userEvent.setup();
+    render(<ExerciseCard {...defaultProps} />);
+    expect(screen.queryByText(/Long-press to set exact count/)).not.toBeInTheDocument();
+    const help = screen.getByLabelText('Help: Back Squat');
+    expect(help).toHaveAttribute('aria-expanded', 'false');
+    await user.click(help);
+    expect(help).toHaveAttribute('aria-expanded', 'true');
+    expect(screen.getByText('Tap to log 5 reps. Long-press to set exact count.')).toBeInTheDocument();
+    await user.click(help);
+    expect(screen.queryByText(/Long-press to set exact count/)).not.toBeInTheDocument();
+  });
 
-    rerender(<ExerciseCard {...defaultProps} showHint={false} />);
+  it('closes the help once the set it was opened on is logged', async () => {
+    const user = userEvent.setup();
+    const { rerender } = render(<ExerciseCard {...defaultProps} />);
+    await user.click(screen.getByLabelText('Help: Back Squat'));
+    expect(screen.getByText(/Long-press to set exact count/)).toBeInTheDocument();
+    rerender(<ExerciseCard {...defaultProps} ex={{ ...baseEx, setsCompleted: [5, null, null, null, null] }} />);
     expect(screen.queryByText(/Long-press to set exact count/)).not.toBeInTheDocument();
   });
 
@@ -359,19 +309,12 @@ describe('ExerciseCard', () => {
     expect(screen.getByText('3')).toBeInTheDocument();
   });
 
-  it('computes the prep weight as 60% of the way from the empty bar to the working weight', async () => {
-    const user = userEvent.setup();
-    const lightEx = { ...baseEx, weight: 25 };
-    render(<ExerciseCard {...defaultProps} ex={lightEx} />);
-    await user.click(screen.getByText('Warm-up'));
-    expect(screen.getByText('22.5 kg × 3')).toBeInTheDocument();
-  });
-
-  it('calls onOpenGuide when the exercise name info button is tapped', async () => {
+  it('calls onOpenGuide from the technique link inside the help', async () => {
     const onOpenGuide = vi.fn();
     const user = userEvent.setup();
     render(<ExerciseCard {...defaultProps} onOpenGuide={onOpenGuide} />);
-    await user.click(screen.getByLabelText('How to perform Back Squat'));
+    await user.click(screen.getByLabelText('Help: Back Squat'));
+    await user.click(screen.getByText('How to perform Back Squat'));
     expect(onOpenGuide).toHaveBeenCalledTimes(1);
   });
 });

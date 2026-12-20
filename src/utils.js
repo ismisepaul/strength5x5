@@ -444,6 +444,14 @@ export function calculateWarmup(workingWeight) {
   return roundWeight(workingWeight * 0.6);
 }
 
+// The live workout's warm-up card: the empty bar for 5, then a prep set 60% of the way
+// from the empty bar to the working weight for 3. Same numbers the card's old Warm-up
+// disclosure listed; these sets are never saved or counted toward progression.
+export function warmupSets(workingWeight) {
+  const prep = Math.round((20 + (workingWeight - 20) * 0.6) / 2.5) * 2.5;
+  return [{ weight: 20, reps: 5 }, { weight: prep, reps: 3 }];
+}
+
 // Total kg across a day's exercises, shown on Train's idle screen above Start workout.
 // Works for both Standard's flat weight/sets/reps entries and Madcow's ramped
 // setWeights/setReps entries, since dayExercises() from programs.js can return either.

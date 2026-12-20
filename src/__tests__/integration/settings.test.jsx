@@ -3,7 +3,7 @@ import { fireEvent, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import App from '../../App';
 import { STORAGE_KEY } from '../../constants';
-import { START_BUTTON, startWorkout } from '../helpers/train';
+import { START_BUTTON, startWorkout, skipWarmup } from '../helpers/train';
 
 beforeEach(() => {
   localStorage.clear();
@@ -456,6 +456,7 @@ describe('Deload', () => {
 
     await startWorkout(user);
     await user.click(screen.getByText('Skip Deload'));
+    await skipWarmup(user);
 
     expect(screen.getByDisplayValue('60')).toBeInTheDocument();
   });

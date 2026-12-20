@@ -1,5 +1,5 @@
 import { describe, it, expect, vi } from 'vitest';
-import { render, screen, within } from '@testing-library/react';
+import { render, screen, within, act } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import TrainScreen from '../../screens/TrainScreen';
 import { getMonStart } from '../../utils/chartData';
@@ -136,5 +136,137 @@ describe('TrainScreen extra-session confirmation', () => {
 
     expect(startWorkout).toHaveBeenCalled();
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+  });
+});
+
+describe('TrainScreen live workout, one lift at a time', () => {
+  const lift = (id, weight, setsCompleted, setTimes) => ({
+    id, weight, increment: 2.5, sets: setsCompleted.length, reps: 5,
+    setsCompleted, setTimes: setTimes ?? setsCompleted.map(() => null),
+  });
+  const workout = (exercises, startedAt = 1000) => ({ type: 'A', startedAt, exercises });
+  const fresh = () => workout([
+    lift('squat', 60, [null, null, null, null, null]),
+    lift('bench', 45, [null, null, null, null, null]),
+    lift('row', 50, [null, null, null, null, null]),
+  ]);
+  const activeProps = (over = {}) => ({
+    ...baseProps, isWorkoutActive: true, currentWorkout: fresh(), holdSeconds: 90,
+    warmup: { key: null, done: [], skipped: false }, setWarmup: vi.fn(), ...over,
+  });
+  const openHeading = () => screen.getAllByRole('heading', { level: 3 }).map(h => h.textContent);
+
+  it('opens on the warm-up for the first lift, with that lift\'s row offering to skip it', () => {
+    render(<TrainScreen {...activeProps()} />);
+    expect(openHeading()).toEqual(['Back Squat warm-up']);
+    expect(screen.getByRole('button', { name: /Back Squat.*Tap to skip warm-up/ })).toBeInTheDocument();
+  });
+
+  it('skipping the warm-up records it for this session only', async () => {
+    const user = userEvent.setup();
+    const setWarmup = vi.fn();
+    render(<TrainScreen {...activeProps({ setWarmup })} />);
+    await user.click(screen.getByRole('button', { name: /Tap to skip warm-up/ }));
+    expect(setWarmup).toHaveBeenCalledWith(expect.objectContaining({ key: 1000, skipped: true }));
+  });
+
+  it('opens the first lift once the warm-up is skipped, with the others folded to rows', () => {
+    render(<TrainScreen {...activeProps({ warmup: { key: 1000, done: [false, false], skipped: true } })} />);
+    expect(openHeading()).toEqual(['Back Squat']);
+    expect(screen.getByRole('button', { name: /^Bench Press, 45 kg/ })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /^Barbell Row, 50 kg/ })).toBeInTheDocument();
+  });
+
+  it('ignores warm-up ticks left over from an earlier session', () => {
+    render(<TrainScreen {...activeProps({ warmup: { key: 999, done: [true, true], skipped: true } })} />);
+    expect(openHeading()).toEqual(['Back Squat warm-up']);
+  });
+
+  it('has no warm-up card under Madcow, whose ramp already climbs from light', () => {
+    const ramped = { ...lift('squat', 80, [null, null, null]), setWeights: [50, 65, 80], setReps: [5, 5, 5] };
+    render(<TrainScreen {...activeProps({ currentWorkout: workout([ramped]) })} />);
+    expect(openHeading()).toEqual(['Back Squat']);
+    expect(screen.queryByText(/warm-up/i)).not.toBeInTheDocument();
+  });
+
+  it('opens a different lift when its row is tapped', async () => {
+    const user = userEvent.setup();
+    render(<TrainScreen {...activeProps({ warmup: { key: 1000, done: [false, false], skipped: true } })} />);
+    await user.click(screen.getByRole('button', { name: /^Barbell Row, 50 kg/ }));
+    expect(openHeading()).toEqual(['Barbell Row']);
+  });
+
+  it('tells a later lift to warm up first until its first set is in', () => {
+    const cw = workout([
+      lift('squat', 60, [5, 5, 5, 5, 5], [1, 2, 3, 4, 5]),
+      lift('bench', 45, [null, null, null, null, null]),
+    ]);
+    render(<TrainScreen {...activeProps({ currentWorkout: cw })} />);
+    expect(openHeading()).toEqual(['Bench Press']);
+    expect(screen.getByText('Warm up first: 20 kg × 5, 35 kg × 3')).toBeInTheDocument();
+  });
+
+  describe('after a lift\'s last set', () => {
+    const justFinished = (at) => workout([
+      lift('squat', 60, [5, 5, 5, 5, 5], [at - 4, at - 3, at - 2, at - 1, at]),
+      lift('bench', 45, [null, null, null, null, null]),
+    ]);
+
+    it('keeps the finished lift open through its rest so the last set can still be corrected', () => {
+      render(<TrainScreen {...activeProps({ currentWorkout: justFinished(Date.now()) })} />);
+      expect(openHeading()).toEqual(['Back Squat']);
+      expect(screen.getByText('All 5 sets logged')).toBeInTheDocument();
+      expect(screen.getByLabelText('Set 5, 5 reps')).not.toBeDisabled();
+      expect(screen.getByRole('button', { name: /^Bench Press.*Up next · tap to start/ })).toBeInTheDocument();
+    });
+
+    it('moves on early when the up-next row is tapped', async () => {
+      const user = userEvent.setup();
+      render(<TrainScreen {...activeProps({ currentWorkout: justFinished(Date.now()) })} />);
+      await user.click(screen.getByRole('button', { name: /Up next · tap to start/ }));
+      expect(openHeading()).toEqual(['Bench Press']);
+    });
+
+    it('brings the next lift up by itself once the rest is over', () => {
+      vi.useFakeTimers();
+      try {
+        render(<TrainScreen {...activeProps({ currentWorkout: justFinished(Date.now()), holdSeconds: 60 })} />);
+        expect(openHeading()).toEqual(['Back Squat']);
+        act(() => { vi.advanceTimersByTime(61_000); });
+        expect(openHeading()).toEqual(['Bench Press']);
+      } finally {
+        vi.useRealTimers();
+      }
+    });
+
+    it('keeps the lift you are correcting open when a set is cleared, not the one before it', () => {
+      // Tapping through quickly: squat and bench both finish inside one rest, so squat is
+      // still in its hold when bench's last set is tapped down past 0 to unlogged.
+      const now = Date.now();
+      const both = (benchLast, benchStamp) => workout([
+        lift('squat', 60, [5, 5, 5, 5, 5], [now - 9, now - 8, now - 7, now - 6, now - 5]),
+        lift('bench', 45, [5, 5, 5, 5, benchLast], [now - 4, now - 3, now - 2, now - 1, benchStamp]),
+        lift('row', 50, [null, null, null, null, null]),
+      ]);
+      const { rerender } = render(<TrainScreen {...activeProps({ currentWorkout: both(5, now) })} />);
+      expect(openHeading()).toEqual(['Bench Press']);
+
+      rerender(<TrainScreen {...activeProps({ currentWorkout: both(0, now) })} />);
+      expect(openHeading()).toEqual(['Bench Press']);
+
+      rerender(<TrainScreen {...activeProps({ currentWorkout: both(null, null) })} />);
+      expect(openHeading()).toEqual(['Bench Press']);
+      expect(screen.getByText('Now · set 5 of 5')).toBeInTheDocument();
+
+      // Logging it again finishes bench afresh: it holds for its own rest, as any lift does.
+      rerender(<TrainScreen {...activeProps({ currentWorkout: both(5, Date.now()) })} />);
+      expect(openHeading()).toEqual(['Bench Press']);
+      expect(screen.getByRole('button', { name: /^Barbell Row.*Up next · tap to start/ })).toBeInTheDocument();
+    });
+
+    it('goes straight to the next lift when the last set went in longer ago than the rest', () => {
+      render(<TrainScreen {...activeProps({ currentWorkout: justFinished(Date.now() - 120_000) })} />);
+      expect(openHeading()).toEqual(['Bench Press']);
+    });
   });
 });
